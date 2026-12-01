@@ -43,13 +43,13 @@ export default async function PublicLayout({
           className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-pink-300/70 to-transparent"
         />
 
-        <div className="container mx-auto px-4 sm:px-6 md:px-10 max-w-7xl pt-16 pb-20 md:pt-20 md:pb-12">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8 text-center md:text-left">
+        <div className="container mx-auto px-4 sm:px-6 md:px-10 max-w-7xl pt-10 pb-20 sm:pt-16 md:pt-20 md:pb-12">
+          <div className="grid grid-cols-2 md:grid-cols-12 gap-x-5 gap-y-8 md:gap-8 text-left">
             {/* Colonne 1 : Nouveau Logo + Baseline + Instagram */}
-            <div className="md:col-span-5 flex flex-col items-center md:items-start">
+            <div className="col-span-2 md:col-span-5 flex flex-col items-center md:items-start text-center md:text-left">
               <Link
                 href="/"
-                className="inline-block mb-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 rounded-xl"
+                className="inline-block mb-3.5 sm:mb-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 rounded-xl"
                 aria-label="Fleurs Gourmandes 54 — Accueil"
               >
                 <Image
@@ -57,10 +57,11 @@ export default async function PublicLayout({
                   alt="Fleurs Gourmandes 54"
                   width={809}
                   height={225}
+                  unoptimized
                   className="h-12 sm:h-14 w-auto object-contain"
                 />
               </Link>
-              <p className="text-sm leading-relaxed max-w-sm font-light text-stone-600 mb-7">
+              <p className="text-xs sm:text-sm leading-relaxed max-w-sm font-light text-stone-600 mb-5 sm:mb-7">
                 L&apos;art floral revisité en pâtisserie. Des bouquets de cupcakes façonnés pétale après pétale avec passion et minutie pour vos plus beaux événements.
               </p>
               <a
@@ -78,11 +79,11 @@ export default async function PublicLayout({
             </div>
 
             {/* Colonne 2 : Navigation (<p> au lieu de <h4> pour éviter le saut h2 -> h4) */}
-            <div className="md:col-span-3 flex flex-col items-center md:items-start">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-pink-600/85 mb-6">
+            <div className="col-span-1 md:col-span-3 flex flex-col items-start">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-pink-600/85 mb-3.5 md:mb-6">
                 Navigation
               </p>
-              <nav aria-label="Navigation pied de page" className="flex flex-col space-y-3.5 text-sm font-light">
+              <nav aria-label="Navigation pied de page" className="flex flex-col space-y-2.5 md:space-y-3.5 text-xs sm:text-sm font-light">
                 <Link href="/" className="text-stone-600 hover:text-pink-600 transition-colors">
                   Accueil
                 </Link>
@@ -102,27 +103,27 @@ export default async function PublicLayout({
             </div>
 
             {/* Colonne 3 : L'Atelier & Informations */}
-            <div className="md:col-span-4 flex flex-col items-center md:items-end md:text-right">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-pink-600/85 mb-6">
+            <div className="col-span-1 md:col-span-4 flex flex-col items-start md:items-end md:text-right">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-pink-600/85 mb-3.5 md:mb-6">
                 L&apos;Atelier
               </p>
-              <div className="flex flex-col items-center md:items-end space-y-3.5 text-sm font-light text-stone-600">
-                <p className="inline-flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-pink-500 flex-shrink-0" aria-hidden="true" />
+              <div className="flex flex-col items-start md:items-end space-y-2.5 md:space-y-3.5 text-xs sm:text-sm font-light text-stone-600">
+                <p className="inline-flex items-start md:items-center gap-1.5 sm:gap-2">
+                  <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-pink-500 flex-shrink-0 mt-0.5 md:mt-0" aria-hidden="true" />
                   <span>Nancy et alentours (54)</span>
                 </p>
-                <p className="inline-flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-pink-500 flex-shrink-0" aria-hidden="true" />
+                <p className="inline-flex items-start md:items-center gap-1.5 sm:gap-2">
+                  <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-pink-500 flex-shrink-0 mt-0.5 md:mt-0" aria-hidden="true" />
                   <span>Retrait sur rendez-vous · 48h à l&apos;avance</span>
                 </p>
-                <div className="pt-3">
+                <div className="pt-1.5 md:pt-3">
                   <Link
                     href="/contact"
-                    className="group inline-flex items-center gap-2.5 bg-white hover:bg-pink-600 text-stone-800 hover:text-white border border-pink-200/80 hover:border-pink-600 rounded-full pl-5 pr-2.5 py-2 text-xs font-semibold uppercase tracking-[0.14em] shadow-xs transition-all duration-300"
+                    className="group inline-flex items-center gap-2 sm:gap-2.5 bg-white hover:bg-pink-600 text-stone-800 hover:text-white border border-pink-200/80 hover:border-pink-600 rounded-full pl-3.5 pr-1.5 py-1.5 sm:pl-5 sm:pr-2.5 sm:py-2 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] shadow-xs transition-all duration-300"
                   >
                     <span>Nous écrire</span>
-                    <span className="w-7 h-7 rounded-full bg-pink-50 group-hover:bg-white/20 text-pink-600 group-hover:text-white flex items-center justify-center transition-colors">
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+                    <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-pink-50 group-hover:bg-white/20 text-pink-600 group-hover:text-white flex items-center justify-center transition-colors">
+                      <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
                     </span>
                   </Link>
                 </div>
@@ -131,7 +132,7 @@ export default async function PublicLayout({
           </div>
 
           {/* Barre inférieure : Copyright, Crédits & Légal */}
-          <div className="mt-16 pt-7 border-t border-pink-200/50 flex flex-col md:flex-row justify-between items-center gap-4 text-[11px] font-light text-stone-500 uppercase tracking-[0.14em]">
+          <div className="mt-10 md:mt-16 pt-5 md:pt-7 border-t border-pink-200/50 flex flex-col md:flex-row justify-between items-center gap-3 md:gap-4 text-[11px] font-light text-stone-500 uppercase tracking-[0.14em]">
             <p>© {new Date().getFullYear()} Fleurs Gourmandes 54.</p>
 
             <div className="flex items-center gap-1.5">

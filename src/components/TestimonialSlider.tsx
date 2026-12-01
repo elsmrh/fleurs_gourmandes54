@@ -138,7 +138,7 @@ export default function TestimonialSlider() {
       onBlurCapture={() => setIsFocused(false)}
     >
       <div
-        className={`flex overflow-x-auto gap-6 pb-8 pt-4 px-4 md:px-12 lg:px-24 [&::-webkit-scrollbar]:hidden w-full ${
+        className={`flex overflow-x-auto gap-4 md:gap-6 pb-4 md:pb-8 pt-2 md:pt-4 px-4 md:px-12 lg:px-24 [&::-webkit-scrollbar]:hidden w-full ${
           isDragging ? "cursor-grabbing select-none" : "snap-x snap-mandatory cursor-grab"
         }`}
         style={{ scrollbarWidth: "none" }}
@@ -162,16 +162,16 @@ export default function TestimonialSlider() {
             key={i}
             tabIndex={0}
             aria-label={`Témoignage ${i + 1} sur ${REVIEWS.length} : ${t.name}`}
-            className="group w-[85vw] sm:w-[390px] md:w-[430px] shrink-0 snap-center overflow-hidden rounded-[1.75rem] bg-gradient-to-b from-white via-white to-pink-50/30 border border-pink-100/80 shadow-[0_6px_28px_-14px_rgba(28,25,23,0.08)] hover:border-pink-200 hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-16px_rgba(219,39,119,0.14)] transition-all duration-500 p-7 sm:p-9 relative flex flex-col justify-between text-left"
+            className="group w-[84vw] sm:w-[390px] md:w-[430px] shrink-0 snap-center overflow-hidden rounded-[1.5rem] md:rounded-[1.75rem] bg-gradient-to-b from-white via-white to-pink-50/30 border border-pink-100/80 shadow-[0_6px_28px_-14px_rgba(28,25,23,0.08)] hover:border-pink-200 md:hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-16px_rgba(219,39,119,0.14)] transition-all duration-500 p-5 sm:p-7 md:p-9 relative flex flex-col justify-between text-left"
           >
             {/* En-tête : étoiles + guillemet en filigrane alignés sans chevauchement */}
-            <div className="flex items-start justify-between mb-5">
-              <div className="flex gap-1.5 pt-1" aria-label="Note : 5 étoiles sur 5">
+            <div className="flex items-start justify-between mb-3 md:mb-5">
+              <div className="flex gap-1 md:gap-1.5 pt-1" aria-label="Note : 5 étoiles sur 5">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <svg
                     key={star}
                     aria-hidden="true"
-                    className="w-4 h-4 text-pink-500 fill-pink-500"
+                    className="w-3.5 h-3.5 md:w-4 md:h-4 text-pink-500 fill-pink-500"
                     viewBox="0 0 24 24"
                     xmlns="http://www.w3.org/2000/svg"
                   >
@@ -181,21 +181,21 @@ export default function TestimonialSlider() {
               </div>
               <span
                 aria-hidden="true"
-                className="font-serif italic text-5xl leading-none text-pink-100/90 group-hover:text-pink-200 transition-colors duration-500 select-none pointer-events-none"
+                className="font-serif italic text-4xl md:text-5xl leading-none text-pink-100/90 group-hover:text-pink-200 transition-colors duration-500 select-none pointer-events-none"
               >
                 &ldquo;
               </span>
             </div>
 
             <div className="relative z-10 flex-1">
-              <p className="text-stone-600 text-sm sm:text-[15px] font-light leading-relaxed mb-7 italic">
+              <p className="text-stone-600 text-[13.5px] sm:text-sm md:text-[15px] font-light leading-relaxed mb-4 md:mb-7 italic">
                 &laquo; {t.text} &raquo;
               </p>
             </div>
 
-            <div className="relative z-10 flex items-center justify-between gap-3 border-t border-pink-100/70 pt-5">
-              <p className="font-serif text-lg text-stone-900">{t.name}</p>
-              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-pink-700 bg-pink-50 border border-pink-100 px-3 py-1 rounded-full whitespace-nowrap">
+            <div className="relative z-10 flex items-center justify-between gap-3 border-t border-pink-100/70 pt-3.5 md:pt-5">
+              <p className="font-serif text-base md:text-lg text-stone-900">{t.name}</p>
+              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-pink-700 bg-pink-50 border border-pink-100 px-2.5 md:px-3 py-1 rounded-full whitespace-nowrap">
                 {t.event}
               </span>
             </div>
@@ -204,14 +204,14 @@ export default function TestimonialSlider() {
       </div>
 
       {/* Contrôles de navigation (flèches PC/mobile + puces) */}
-      <div className="flex items-center justify-center gap-4 mt-4 mb-2">
+      <div className="flex items-center justify-center gap-3 md:gap-4 mt-1.5 md:mt-4 mb-1 md:mb-2">
         <button
           type="button"
           onClick={() => scrollByDirection("prev")}
           aria-label="Témoignage précédent"
-          className="w-10 h-10 rounded-full bg-white border border-pink-100 text-stone-700 hover:bg-pink-600 hover:border-pink-600 hover:text-white shadow-sm transition-all duration-300 flex items-center justify-center"
+          className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-white border border-pink-100 text-stone-700 hover:bg-pink-600 hover:border-pink-600 hover:text-white shadow-sm transition-all duration-300 flex items-center justify-center"
         >
-          <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+          <ChevronLeft className="w-4 h-4 md:w-5 md:h-5" aria-hidden="true" />
         </button>
 
         <div className="flex justify-center items-center gap-1" role="group" aria-label="Navigation des témoignages">
@@ -249,9 +249,9 @@ export default function TestimonialSlider() {
           type="button"
           onClick={() => scrollByDirection("next")}
           aria-label="Témoignage suivant"
-          className="w-10 h-10 rounded-full bg-white border border-pink-100 text-stone-700 hover:bg-pink-600 hover:border-pink-600 hover:text-white shadow-sm transition-all duration-300 flex items-center justify-center"
+          className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-white border border-pink-100 text-stone-700 hover:bg-pink-600 hover:border-pink-600 hover:text-white shadow-sm transition-all duration-300 flex items-center justify-center"
         >
-          <ChevronRight className="w-5 h-5" aria-hidden="true" />
+          <ChevronRight className="w-4 h-4 md:w-5 md:h-5" aria-hidden="true" />
         </button>
       </div>
     </div>

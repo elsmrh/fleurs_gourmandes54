@@ -17,6 +17,7 @@ interface PageHeaderProps {
   }
   reassuranceText?: string
   showBottomBorder?: boolean
+  compactMobile?: boolean
 }
 
 export default function PageHeader({
@@ -27,12 +28,15 @@ export default function PageHeader({
   backLink,
   reassuranceText,
   showBottomBorder = true,
+  compactMobile = false,
 }: PageHeaderProps) {
   return (
     <section
-      className={`relative overflow-hidden w-full bg-gradient-to-b from-[#FDF5F3] via-[#FDFBF9] to-[#FDFBF9] pt-4 pb-6 sm:pt-5 sm:pb-7 md:pt-6 md:pb-9 ${
-        showBottomBorder ? "border-b border-pink-100/80" : ""
-      }`}
+      className={`relative overflow-hidden w-full bg-gradient-to-b from-[#FDF5F3] via-[#FDFBF9] to-[#FDFBF9] ${
+        compactMobile
+          ? "py-4 sm:pt-5 sm:pb-7 md:pt-6 md:pb-9"
+          : "pt-4 pb-6 sm:pt-5 sm:pb-7 md:pt-6 md:pb-9"
+      } ${showBottomBorder ? "border-b border-pink-100/80" : ""}`}
     >
       {/* Halo radial rose poudré ultra-subtil */}
       <div
@@ -42,7 +46,11 @@ export default function PageHeader({
 
       <div className="container relative z-10 mx-auto max-w-7xl px-4 sm:px-6 md:px-10">
         {/* Ligne utilitaire discrète : fil d'Ariane à gauche + retour optionnel à droite */}
-        <div className="flex items-center justify-between gap-4">
+        <div
+          className={`${
+            compactMobile ? "hidden sm:flex" : "flex"
+          } items-center justify-between gap-4`}
+        >
           <nav aria-label="Fil d'Ariane">
             <ol className="flex flex-wrap items-center gap-1.5 text-xs text-stone-500">
               {breadcrumbs.map((crumb, index) => {
@@ -88,9 +96,17 @@ export default function PageHeader({
         </div>
 
         {/* Composition éditoriale centrée */}
-        <div className="mt-4 sm:mt-5 max-w-2xl mx-auto text-center">
+        <div
+          className={`${
+            compactMobile ? "mt-0 sm:mt-5" : "mt-4 sm:mt-5"
+          } max-w-2xl mx-auto text-center`}
+        >
           {/* Eyebrow discret encadré de deux fins filets */}
-          <div className="inline-flex items-center justify-center gap-3 mb-2.5">
+          <div
+            className={`inline-flex items-center justify-center gap-3 ${
+              compactMobile ? "mb-1.5 sm:mb-2.5" : "mb-2.5"
+            }`}
+          >
             <span aria-hidden="true" className="w-5 sm:w-7 h-px bg-pink-200/90" />
             <span className="text-[11px] font-medium uppercase tracking-[0.26em] text-[#B84A6F]">
               {eyebrow}
@@ -98,11 +114,23 @@ export default function PageHeader({
             <span aria-hidden="true" className="w-5 sm:w-7 h-px bg-pink-200/90" />
           </div>
 
-          <h1 className="font-serif text-3xl sm:text-4xl md:text-[2.75rem] tracking-tight text-stone-900 leading-[1.12]">
+          <h1
+            className={`font-serif ${
+              compactMobile
+                ? "text-[1.75rem] sm:text-4xl md:text-[2.75rem]"
+                : "text-3xl sm:text-4xl md:text-[2.75rem]"
+            } tracking-tight text-stone-900 leading-[1.12]`}
+          >
             {title}
           </h1>
 
-          <p className="mt-3 text-sm sm:text-[15px] text-[#6B5B5E] font-normal leading-relaxed max-w-xl mx-auto">
+          <p
+            className={`${
+              compactMobile
+                ? "mt-2 sm:mt-3 text-[13px] sm:text-[15px] line-clamp-2 sm:line-clamp-none"
+                : "mt-3 text-sm sm:text-[15px]"
+            } text-[#6B5B5E] font-normal leading-relaxed max-w-xl mx-auto`}
+          >
             {subtitle}
           </p>
 

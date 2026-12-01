@@ -55,8 +55,9 @@ export default function PublicNavBar() {
             alt="Fleurs Gourmandes 54"
             width={809}
             height={225}
+            unoptimized
             priority
-            className="h-11 sm:h-12 md:h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+            className="h-12 md:h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]"
           />
         </Link>
 

@@ -109,21 +109,25 @@ export default async function PrestationsPage({
     {
       Icon: Flower2,
       title: "Fait main à Nancy",
+      shortLabel: "Fait main (54)",
       detail: "Atelier artisanal (54)",
     },
     {
       Icon: Clock,
       title: `Préavis ${minNoticeHours}h minimum`,
+      shortLabel: `Préavis ${minNoticeHours}h`,
       detail: "Poché frais le jour même",
     },
     {
       Icon: MapPin,
       title: "Retrait ou livraison",
+      shortLabel: "RDV ou livraison",
       detail: "Sur RDV · livraison sur devis",
     },
     {
       Icon: Palette,
       title: "100 % personnalisable",
+      shortLabel: "100 % sur-mesure",
       detail: "Parfums, nuances et message",
     },
   ]
@@ -214,17 +218,39 @@ export default async function PrestationsPage({
         title="Nos Créations Gourmandes"
         subtitle="Bouquets et écrins de cupcakes floraux façonnés à la main sur commande — choisissez votre format, personnalisez vos parfums et réservez votre date."
         showBottomBorder={false}
+        compactMobile={true}
       />
 
       {/* ═══════════════════════════════════════════════════════════
-          2. BARRE DE RÉASSURANCE ÉDITORIALE (harmonie Home / PageHeader)
+          2. BARRE DE RÉASSURANCE (rail 1 ligne mobile / carte éditoriale md+)
       ═══════════════════════════════════════════════════════════ */}
       <section
         aria-label="Engagements Fleurs Gourmandes 54"
-        className="w-full bg-[#FDFBF9] pt-1 pb-2"
+        className="w-full bg-[#FDFBF9] pt-0 pb-1 md:pt-1 md:pb-2"
       >
         <div className="container mx-auto max-w-7xl px-4 sm:px-6 md:px-10">
-          <div className="max-w-6xl mx-auto rounded-2xl bg-[#FDF7F6]/85 border border-pink-100/90 shadow-[0_8px_28px_-18px_rgba(184,74,111,0.18)] px-4 py-4 sm:px-6 sm:py-5">
+          {/* Mobile (< md) : rail horizontal scrollable 1 seule ligne */}
+          <div
+            className="flex md:hidden flex-nowrap items-center gap-2.5 overflow-x-auto py-2 -mx-4 px-4 [&::-webkit-scrollbar]:hidden"
+            style={{ scrollbarWidth: "none" }}
+          >
+            {trustPillars.map((pillar) => (
+              <div
+                key={pillar.shortLabel}
+                className="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full bg-[#FDF7F6] border border-pink-100/90 px-3 py-1.5 text-[11.5px] font-medium text-stone-700"
+              >
+                <pillar.Icon
+                  className="w-3.5 h-3.5 text-[#B84A6F] shrink-0"
+                  strokeWidth={1.7}
+                  aria-hidden="true"
+                />
+                <span>{pillar.shortLabel}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop (md+) : carte éditoriale 4 colonnes inchangée */}
+          <div className="hidden md:block max-w-6xl mx-auto rounded-2xl bg-[#FDF7F6]/85 border border-pink-100/90 shadow-[0_8px_28px_-18px_rgba(184,74,111,0.18)] px-4 py-4 sm:px-6 sm:py-5">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-4 lg:gap-0 lg:divide-x lg:divide-pink-200/60">
               {trustPillars.map((pillar) => (
                 <div
@@ -254,56 +280,56 @@ export default async function PrestationsPage({
       </section>
 
       {/* ═══════════════════════════════════════════════════════════
-          3. CATALOGUE DES PRESTATIONS (Option A1 + aspect-square)
+          3. CATALOGUE DES PRESTATIONS (2 col mobile / grille desktop inchangée)
       ═══════════════════════════════════════════════════════════ */}
-      <section id="collection" className="w-full pt-8 pb-10 md:pt-11 md:pb-14 bg-[#FDFBF9]">
+      <section id="collection" className="w-full pt-4 pb-8 sm:pt-8 sm:pb-10 md:pt-11 md:pb-14 bg-[#FDFBF9]">
         <div className="container mx-auto max-w-7xl px-4 sm:px-6 md:px-10">
           <PrestationsCatalog products={products} initialCategory={initialCategory} />
         </div>
       </section>
 
       {/* ═══════════════════════════════════════════════════════════
-          4. LES SAVEURS — Style couture harmonisé avec la Home (md:grid-cols-3)
+          4. LES SAVEURS — Pilules compactes mobile / cartes couture md+
       ═══════════════════════════════════════════════════════════ */}
       {flavors.length > 0 && (
         <section
           id="saveurs"
-          className="w-full py-16 md:py-24 bg-[#FDF7F6]/80 border-t border-pink-100/80"
+          className="w-full py-10 sm:py-16 md:py-24 bg-[#FDF7F6]/80 border-t border-pink-100/80"
         >
           <div className="container mx-auto max-w-7xl px-4 sm:px-6 md:px-10">
-            <div className="text-center mb-12 md:mb-14">
-              <span className="text-pink-600/85 uppercase tracking-[0.4em] text-xs font-bold block mb-4">
+            <div className="text-center mb-6 sm:mb-12 md:mb-14">
+              <span className="text-pink-600/85 uppercase tracking-[0.35em] md:tracking-[0.4em] text-[11px] md:text-xs font-bold block mb-2.5 md:mb-4">
                 Inclus dans votre composition
               </span>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif text-stone-900 leading-tight">
+              <h2 className="text-2xl sm:text-4xl md:text-5xl font-serif text-stone-900 leading-tight">
                 Les saveurs à choisir à l&apos;étape suivante
               </h2>
-              <div className="w-20 h-px bg-pink-300 mx-auto mt-6" />
-              <p className="text-stone-600 mt-6 max-w-xl mx-auto text-sm sm:text-base font-light leading-relaxed">
+              <div className="w-16 md:w-20 h-px bg-pink-300 mx-auto mt-4 md:mt-6" />
+              <p className="text-stone-600 mt-3.5 md:mt-6 max-w-xl mx-auto text-xs sm:text-base font-light leading-relaxed">
                 Sélectionnez vos inserts gourmands faits maison lors de la personnalisation de votre bouquet ou de votre écrin.
               </p>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 items-stretch">
+            <div className="flex flex-wrap justify-center gap-2 md:grid md:grid-cols-3 md:gap-6 md:items-stretch">
               {flavors.map((flavor, i) => (
                 <div
                   key={flavor.id}
-                  className="relative flex flex-col items-center justify-center text-center h-full min-h-[140px] sm:min-h-[155px] overflow-hidden rounded-[1.5rem] bg-gradient-to-b from-white via-white to-pink-50/30 p-6 sm:p-8 border border-pink-100/90 shadow-[0_4px_20px_-12px_rgba(28,25,23,0.07)]"
+                  className="relative inline-flex items-center justify-center rounded-full bg-white px-4 py-2 border border-pink-200/80 shadow-2xs md:flex md:flex-col md:text-center md:h-full md:min-h-[155px] md:overflow-hidden md:rounded-[1.5rem] md:bg-gradient-to-b md:from-white md:via-white md:to-pink-50/30 md:p-8 md:border-pink-100/90 md:shadow-[0_4px_20px_-12px_rgba(28,25,23,0.07)]"
                 >
-                  {/* Cadre intérieur fin arrondi façon maison (identique à la Home) */}
+                  {/* Cadre intérieur fin arrondi façon maison (desktop uniquement) */}
                   <div
                     aria-hidden="true"
-                    className="absolute inset-2.5 rounded-[1.1rem] border border-pink-100/70 pointer-events-none"
+                    className="hidden md:block absolute inset-2.5 rounded-[1.1rem] border border-pink-100/70 pointer-events-none"
                   />
 
                   <div className="relative z-10 flex flex-col items-center justify-center w-full">
-                    <span className="font-serif italic text-pink-600/85 text-xs sm:text-sm tracking-wide mb-2.5">
+                    <span className="hidden md:block font-serif italic text-pink-600/85 text-sm tracking-wide mb-2.5">
                       N° {String(i + 1).padStart(2, "0")}
                     </span>
-                    <span className="font-serif text-lg sm:text-2xl text-stone-900 leading-snug">
+                    <span className="font-serif text-sm md:text-2xl text-stone-900 leading-snug">
                       {flavor.name}
                     </span>
-                    <div className="mt-3.5 h-[2px] w-8 rounded-full bg-pink-200" aria-hidden="true" />
+                    <div className="hidden md:block mt-3.5 h-[2px] w-8 rounded-full bg-pink-200" aria-hidden="true" />
                   </div>
                 </div>
               ))}
@@ -317,28 +343,28 @@ export default async function PrestationsPage({
       ═══════════════════════════════════════════════════════════ */}
       <section
         id="sur-mesure"
-        className="w-full py-16 md:py-24 bg-white border-t border-pink-100/70"
+        className="w-full py-10 sm:py-16 md:py-24 bg-white border-t border-pink-100/70"
       >
         <div className="container mx-auto max-w-7xl px-4 sm:px-6 md:px-10">
           {/* Extrait authentique du Livre d'Or intégré comme prélude éditorial */}
-          <div className="max-w-3xl mx-auto text-center mb-12 md:mb-14">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.3em] text-pink-600/85 block mb-3">
+          <div className="max-w-3xl mx-auto text-center mb-8 sm:mb-12 md:mb-14">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.3em] text-pink-600/85 block mb-2.5 sm:mb-3">
               Extrait du Livre d&apos;Or
             </span>
-            <blockquote className="font-serif italic text-lg sm:text-xl md:text-2xl text-stone-800 leading-relaxed">
+            <blockquote className="font-serif italic text-base sm:text-xl md:text-2xl text-stone-800 leading-relaxed">
               &laquo; Un immense merci pour ce magnifique bouquet de cupcakes fleuris réalisé pour notre mariage ! Les invités ont adoré la beauté de la présentation et les parfums. &raquo;
             </blockquote>
-            <p className="mt-3.5 text-xs uppercase tracking-[0.18em] text-stone-500 font-medium">
+            <p className="mt-3 sm:mt-3.5 text-xs uppercase tracking-[0.18em] text-stone-500 font-medium">
               Sophie et Mickaël <span className="text-pink-400 mx-1.5" aria-hidden="true">·</span> Mariage
             </p>
-            <div className="w-16 h-px bg-pink-200 mx-auto mt-8" aria-hidden="true" />
+            <div className="w-16 h-px bg-pink-200 mx-auto mt-5 sm:mt-8" aria-hidden="true" />
           </div>
 
           {/* Écrin papeterie Sur-mesure / Mariages / XXL */}
-          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#FDF2F0] via-[#FFF9F8] to-[#FDF2F0] border border-pink-200/70 shadow-[0_24px_60px_-24px_rgba(219,39,119,0.14)] px-6 py-12 sm:px-12 md:py-16 text-center">
+          <div className="relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] bg-gradient-to-br from-[#FDF2F0] via-[#FFF9F8] to-[#FDF2F0] border border-pink-200/70 shadow-[0_24px_60px_-24px_rgba(219,39,119,0.14)] px-5 py-8 sm:px-12 sm:py-12 md:py-16 text-center">
             <div
               aria-hidden="true"
-              className="absolute inset-3.5 sm:inset-5 rounded-[1.5rem] border border-pink-200/50 pointer-events-none"
+              className="absolute inset-2.5 sm:inset-5 rounded-[1.15rem] sm:rounded-[1.5rem] border border-pink-200/50 pointer-events-none"
             />
             <div
               aria-hidden="true"
@@ -346,16 +372,16 @@ export default async function PrestationsPage({
             />
 
             <div className="relative z-10 max-w-2xl mx-auto">
-              <span className="text-pink-600/85 uppercase tracking-[0.35em] text-xs font-bold block mb-4">
+              <span className="text-pink-600/85 uppercase tracking-[0.3em] sm:tracking-[0.35em] text-[11px] sm:text-xs font-bold block mb-3 sm:mb-4">
                 Mariages · Événements · XXL
               </span>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif text-stone-900 mb-5 leading-tight">
+              <h2 className="text-2xl sm:text-4xl md:text-5xl font-serif text-stone-900 mb-4 sm:mb-5 leading-tight">
                 Besoin d&apos;une création sur-mesure ou de plus de 50 cupcakes ?
               </h2>
 
-              <div className="w-20 h-px bg-pink-300 mx-auto mb-6" />
+              <div className="w-16 sm:w-20 h-px bg-pink-300 mx-auto mb-4 sm:mb-6" />
 
-              <p className="text-stone-600 font-light text-sm sm:text-base md:text-lg max-w-xl mx-auto mb-9 leading-relaxed">
+              <p className="text-stone-600 font-light text-xs sm:text-base md:text-lg max-w-xl mx-auto mb-6 sm:mb-9 leading-relaxed">
                 Mariage, baptême, baby shower ou réception d&apos;entreprise : imaginons ensemble une pièce maîtresse florale sur devis personnalisé, avec option livraison.
               </p>
 

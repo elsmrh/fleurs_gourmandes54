@@ -138,7 +138,7 @@ function ProductCard({ product, priority }: { product: CatalogService; priority:
     <Link
       href={href}
       aria-label={ariaLabel}
-      className="group relative flex flex-col h-full overflow-hidden rounded-[1.75rem] bg-gradient-to-b from-white via-white to-pink-50/25 border border-pink-100/90 shadow-[0_6px_28px_-14px_rgba(28,25,23,0.08)] hover:border-pink-300/90 hover:-translate-y-2 hover:shadow-[0_24px_50px_-16px_rgba(219,39,119,0.18)] transition-all duration-500 ease-out"
+      className="group relative flex flex-col h-full overflow-hidden rounded-2xl sm:rounded-[1.75rem] bg-gradient-to-b from-white via-white to-pink-50/25 border border-pink-100/90 shadow-[0_6px_28px_-14px_rgba(28,25,23,0.08)] hover:border-pink-300/90 hover:-translate-y-1 sm:hover:-translate-y-2 hover:shadow-[0_24px_50px_-16px_rgba(219,39,119,0.18)] transition-all duration-500 ease-out"
     >
       {/* Visuel bord à bord en ratio carré (aspect-square) pour une grille équilibrée */}
       <div className="relative aspect-square w-full overflow-hidden bg-[#FDF7F6]">
@@ -146,54 +146,57 @@ function ProductCard({ product, priority }: { product: CatalogService; priority:
           src={product.imageUrl}
           alt={`${product.name} — ${altSuffix}`}
           priority={priority}
-          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          sizes="(max-width: 768px) 50vw, (max-width: 1024px) 50vw, 33vw"
           className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
         />
         {product.badge && (
-          <div className="absolute top-4 left-4 z-10 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full text-[10px] uppercase tracking-[0.18em] font-semibold text-pink-700 shadow-sm border border-pink-100">
+          <div className="absolute top-2 left-2 sm:top-4 sm:left-4 z-10 max-w-[calc(100%-1rem)] truncate bg-white/95 backdrop-blur-md px-2 py-0.5 sm:px-3.5 sm:py-1.5 rounded-full text-[9px] sm:text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.18em] font-semibold text-pink-700 shadow-sm border border-pink-100">
             {product.badge}
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-stone-900/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
       </div>
 
-      {/* Contenu éditorial équilibré sans doublon */}
-      <div className="flex flex-col flex-1 p-5 sm:p-6 text-left">
-        <div className="flex items-baseline justify-between gap-4 mb-2.5">
-          <h3 className="font-serif text-xl sm:text-2xl text-stone-900 leading-snug group-hover:text-pink-700 transition-colors duration-300">
+      {/* Contenu compact sur mobile (< sm) / éditorial complet sur sm+ */}
+      <div className="flex flex-col flex-1 p-2.5 sm:p-5 md:p-6 text-left">
+        <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-4 mb-1.5 sm:mb-2.5">
+          <h3 className="font-serif text-sm sm:text-xl md:text-2xl text-stone-900 leading-snug group-hover:text-pink-700 transition-colors duration-300">
             {product.name}
           </h3>
-          <span className="font-serif text-xl sm:text-2xl text-pink-600 font-medium whitespace-nowrap">
+          <span className="font-serif text-sm sm:text-xl md:text-2xl text-pink-600 font-semibold sm:font-medium whitespace-nowrap">
             {isQuoteOnly ? "Sur devis" : `${product.price} €`}
           </span>
         </div>
 
         {(cupcakesTag || flavorsTag) && (
-          <div className="flex flex-wrap gap-1.5 mb-3">
+          <div className={`${cupcakesTag ? "flex" : "hidden sm:flex"} flex-wrap gap-1 sm:gap-1.5 mb-2 sm:mb-3`}>
             {cupcakesTag && (
-              <span className="text-[11px] font-medium text-pink-700 bg-pink-50/90 border border-pink-100 px-2.5 py-0.5 rounded-full">
+              <span className="text-[10.5px] sm:text-[11px] font-medium text-pink-700 bg-pink-50/90 border border-pink-100 px-2 sm:px-2.5 py-0.5 rounded-full">
                 {cupcakesTag}
               </span>
             )}
             {flavorsTag && (
-              <span className="text-[11px] font-medium text-stone-600 bg-stone-50 border border-stone-200/70 px-2.5 py-0.5 rounded-full">
+              <span className="hidden sm:inline-flex text-[11px] font-medium text-stone-600 bg-stone-50 border border-stone-200/70 px-2.5 py-0.5 rounded-full">
                 {flavorsTag}
               </span>
             )}
           </div>
         )}
 
-        <p className="text-stone-500 font-light text-sm leading-relaxed mb-5 flex-1">
+        <p className="hidden sm:block text-stone-500 font-light text-sm leading-relaxed mb-5 flex-1">
           {cardSubtitle}
         </p>
 
-        <div className="pt-4 mt-auto border-t border-pink-100/80 group-hover:border-pink-200 flex items-center justify-between transition-colors duration-300">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-700 group-hover:text-pink-700 transition-colors duration-300">
+        <div className="pt-2 sm:pt-4 mt-auto border-t border-pink-100/80 group-hover:border-pink-200 flex items-center justify-between transition-colors duration-300">
+          <span className="sm:hidden text-[10.5px] font-semibold uppercase tracking-[0.14em] text-pink-700">
+            {isQuoteOnly ? "Devis" : "Choisir"}
+          </span>
+          <span className="hidden sm:inline text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-700 group-hover:text-pink-700 transition-colors duration-300">
             {ctaText}
           </span>
-          <span className="w-9 h-9 rounded-full bg-pink-50 border border-pink-200/80 text-pink-600 group-hover:bg-pink-600 group-hover:border-pink-600 group-hover:text-white group-hover:scale-105 group-hover:shadow-md group-hover:shadow-pink-600/25 flex items-center justify-center transition-all duration-300">
+          <span className="w-6 h-6 sm:w-9 sm:h-9 rounded-full bg-pink-50 border border-pink-200/80 text-pink-600 group-hover:bg-pink-600 group-hover:border-pink-600 group-hover:text-white group-hover:scale-105 group-hover:shadow-md group-hover:shadow-pink-600/25 flex items-center justify-center transition-all duration-300">
             <ArrowRight
-              className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5"
+              className="w-3 h-3 sm:w-4 sm:h-4 transition-transform duration-300 group-hover:translate-x-0.5"
               aria-hidden="true"
             />
           </span>
@@ -298,7 +301,7 @@ export default function PrestationsCatalog({
   return (
     <div>
       {/* Barre de filtres + tri discret (sans double bordure horizontale) */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 md:mb-10">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 mb-5 sm:mb-8 md:mb-10">
         {hasMultipleCategories ? (
           <div
             role="group"
@@ -429,7 +432,7 @@ export default function PrestationsCatalog({
 
       {/* VUE 1 : Catalogue structuré par gammes (Option A1) */}
       {showGroupedSections ? (
-        <div className="space-y-14 md:space-y-16">
+        <div className="space-y-9 sm:space-y-14 md:space-y-16">
           {presentGroups.map((groupKey, groupIndex) => {
             const meta = GROUP_META[groupKey]
             const items = groupedProducts[groupKey]
@@ -437,16 +440,16 @@ export default function PrestationsCatalog({
             return (
               <div
                 key={groupKey}
-                className={groupIndex > 0 ? "pt-12 md:pt-14 border-t border-pink-100/80" : ""}
+                className={groupIndex > 0 ? "pt-8 sm:pt-12 md:pt-14 border-t border-pink-100/80" : ""}
               >
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-7">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-1 sm:gap-2 mb-4 sm:mb-7">
                   <div>
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-pink-600/85 block mb-1.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-pink-600/85 block mb-1 sm:mb-1.5">
                       {meta.eyebrow}
                     </span>
-                    <h2 className="font-serif text-2xl sm:text-3xl text-stone-900 leading-tight">
+                    <h2 className="font-serif text-xl sm:text-3xl text-stone-900 leading-tight">
                       {meta.title}{" "}
-                      <span className="font-sans text-sm sm:text-base font-light text-stone-400">
+                      <span className="font-sans text-xs sm:text-base font-light text-stone-400">
                         ({items.length})
                       </span>
                     </h2>
@@ -456,7 +459,7 @@ export default function PrestationsCatalog({
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+                <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-2 md:gap-6 lg:grid-cols-3 lg:gap-8">
                   {items.map((product, index) => (
                     <ProductCard
                       key={product.id}
@@ -478,11 +481,11 @@ export default function PrestationsCatalog({
               : GROUP_META[activeCategory].title}
           </h2>
           {activeCategory !== "all" && (
-            <p className="text-xs sm:text-sm text-stone-500 font-serif italic mb-6">
+            <p className="text-xs sm:text-sm text-stone-500 font-serif italic mb-4 sm:mb-6">
               {GROUP_META[activeCategory].subtitle}
             </p>
           )}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-2 md:gap-6 lg:grid-cols-3 lg:gap-8">
             {flatFilteredProducts.map((product, index) => (
               <ProductCard
                 key={product.id}
