@@ -1,88 +1,386 @@
-import { Button } from "@/components/ui/button"
+import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRight, Sparkles } from "lucide-react"
+import { ArrowRight, Flower2, Clock, MapPin, Palette } from "lucide-react"
 import { prisma } from "@/lib/prisma"
-import Image from "next/image"
+import PageHeader from "@/components/PageHeader"
+import PrestationsCatalog, { type CategoryKey } from "@/components/PrestationsCatalog"
 
-import { Metadata } from 'next'
+const SITE_URL = "https://fleurs-gourmandes54.fr"
 
+// Titre final avec template "%s | Fleurs Gourmandes 54" = 58 caractères (optimal <= 60 car.)
 export const metadata: Metadata = {
-  title: 'La Carte | Fleurs Gourmandes 54',
-  description: 'Découvrez nos bouquets de cupcakes et gâteaux fleuris.'
+  title: "La Carte et Tarifs — Cupcakes Nancy",
+  description:
+    "Découvrez nos bouquets et écrins de cupcakes floraux faits main à Nancy (54). Formats, tarifs et saveurs : réservez votre date en ligne.",
+  alternates: {
+    canonical: "/prestations",
+  },
+  openGraph: {
+    title: "La Carte et Tarifs | Fleurs Gourmandes 54",
+    description:
+      "Bouquets et écrins de cupcakes floraux pochés à la main à Nancy. Consultez les formats, tarifs et saveurs puis réservez votre date.",
+    url: `${SITE_URL}/prestations`,
+    siteName: "Fleurs Gourmandes 54",
+    locale: "fr_FR",
+    type: "website",
+    images: [
+      {
+        url: "/images/hero-desktop.jpg",
+        width: 1024,
+        height: 576,
+        alt: "La Carte des bouquets et écrins de cupcakes floraux Fleurs Gourmandes 54",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "La Carte et Tarifs | Fleurs Gourmandes 54",
+    description:
+      "Bouquets et écrins de cupcakes floraux faits main à Nancy (54).",
+    images: ["/images/hero-desktop.jpg"],
+  },
 }
 
-// Rendu à la demande : la base n'est pas accessible pendant le build Docker
+// Rendu à la demande : données temps réel depuis l'admin et build Docker sans base
 export const dynamic = "force-dynamic"
 
-export default async function PrestationsPage() {
-  const products = await prisma.service.findMany({
-    where: { active: true },
-    orderBy: { order: "asc" }
-  })
+function isCoffretProduct(name: string, description: string | null): boolean {
+  const text = `${name} ${description || ""}`.toLowerCase()
+  return (
+    text.includes("écrin") ||
+    text.includes("ecrin") ||
+    text.includes("box") ||
+    text.includes("coffret") ||
+    text.includes("boîte") ||
+    text.includes("boite")
+  )
+}
+
+function resolveInitialCategory(raw: string | undefined): CategoryKey {
+  if (raw === "bouquets" || raw === "coffrets" || raw === "sur-mesure") {
+    return raw
+  }
+  return "all"
+}
+
+export default async function PrestationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ categorie?: string }>
+}) {
+  const resolvedParams = await searchParams
+  const initialCategory = resolveInitialCategory(resolvedParams?.categorie)
+
+  // Parallélisation des requêtes Prisma pour un TTFB optimal
+  const [products, flavors, noticeSettings] = await Promise.all([
+    prisma.service.findMany({
+      where: { active: true },
+      orderBy: { order: "asc" },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        price: true,
+        imageUrl: true,
+        badge: true,
+      },
+    }),
+    prisma.flavor.findMany({
+      where: { active: true },
+      orderBy: { order: "asc" },
+      select: {
+        id: true,
+        name: true,
+      },
+    }),
+    prisma.setting
+      .findMany({
+        where: { key: { in: ["MIN_NOTICE_HOURS", "min_notice_hours"] } },
+      })
+      .catch(() => []),
+  ])
+
+  const noticeMap = new Map(noticeSettings.map((s) => [s.key, s.value?.trim()]))
+  const rawNotice = noticeMap.get("MIN_NOTICE_HOURS") || noticeMap.get("min_notice_hours")
+  const parsedNotice = rawNotice ? parseInt(rawNotice, 10) : 48
+  const minNoticeHours = !Number.isNaN(parsedNotice) && parsedNotice > 0 ? parsedNotice : 48
+
+  const trustPillars = [
+    {
+      Icon: Flower2,
+      title: "Fait main à Nancy",
+      detail: "Atelier artisanal (54)",
+    },
+    {
+      Icon: Clock,
+      title: `Préavis ${minNoticeHours}h minimum`,
+      detail: "Poché frais le jour même",
+    },
+    {
+      Icon: MapPin,
+      title: "Retrait ou livraison",
+      detail: "Sur RDV · livraison sur devis",
+    },
+    {
+      Icon: Palette,
+      title: "100 % personnalisable",
+      detail: "Parfums, nuances et message",
+    },
+  ]
+
+  // Données structurées JSON-LD (BreadcrumbList + ItemList/Product avec tarifs réels)
+  const pricedProducts = products.filter((p) => p.price > 0)
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${SITE_URL}/prestations#breadcrumb`,
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Accueil",
+            item: SITE_URL,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "La Carte",
+            item: `${SITE_URL}/prestations`,
+          },
+        ],
+      },
+      ...(pricedProducts.length > 0
+        ? [
+            {
+              "@type": "ItemList",
+              "@id": `${SITE_URL}/prestations#catalog`,
+              name: "La Carte — Bouquets et écrins de cupcakes floraux Fleurs Gourmandes 54",
+              numberOfItems: pricedProducts.length,
+              itemListElement: pricedProducts.map((product, index) => {
+                const isCoffret = isCoffretProduct(product.name, product.description)
+                const fallbackDesc = isCoffret
+                  ? "Écrin de cupcakes floraux façonné à la main à Nancy."
+                  : "Bouquet de cupcakes floraux façonné à la main à Nancy."
+
+                return {
+                  "@type": "ListItem",
+                  position: index + 1,
+                  item: {
+                    "@type": "Product",
+                    name: product.name,
+                    description: product.description
+                      ? `${product.description} — ${fallbackDesc}`
+                      : fallbackDesc,
+                    image: `${SITE_URL}${product.imageUrl || "/images/bouquet-classique.jpg"}`,
+                    brand: {
+                      "@type": "Brand",
+                      name: "Fleurs Gourmandes 54",
+                    },
+                    offers: {
+                      "@type": "Offer",
+                      url: `${SITE_URL}/commander?serviceId=${product.id}`,
+                      priceCurrency: "EUR",
+                      price: product.price,
+                      availability: "https://schema.org/PreOrder",
+                    },
+                  },
+                }
+              }),
+            },
+          ]
+        : []),
+    ],
+  }
 
   return (
-    <div className="bg-stone-50 min-h-screen pb-24 pt-32">
-      {/* En-tête de page luxueux */}
-      <div className="container mx-auto px-4 mb-20 text-center">
-        <span className="text-pink-600/80 uppercase tracking-[0.4em] text-xs font-bold mb-4 block">La Carte</span>
-        <h1 className="text-5xl md:text-6xl font-bold font-serif text-gray-900 mb-6">Nos Créations Gourmandes</h1>
-        <div className="w-24 h-px bg-pink-300 mx-auto mb-8" />
-        <p className="text-gray-500 max-w-2xl mx-auto text-lg font-light leading-relaxed">
-          Découvrez nos bouquets de cupcakes et gâteaux fleuris. Choisissez votre création et réservez votre date de retrait. Le règlement s'effectuera en espèces lors de la remise en mains propres.
-        </p>
-      </div>
+    <div className="flex flex-col bg-[#FDFBF9]">
+      {/* Données structurées Schema.org */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
 
-      <div className="container mx-auto px-4 max-w-6xl">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 lg:gap-16">
-          {products.map((product, i) => (
-            <Link href={`/commander?serviceId=${product.id}`} key={i} className="group bg-white rounded-2xl p-6 shadow-sm hover:shadow-xl hover:border-pink-200 border border-stone-100 transition-all duration-500 flex flex-col items-center text-center">
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl mb-8 border border-stone-50">
-                <Image 
-                  src={product.imageUrl || '/images/placeholder.jpg'}
-                  alt={`Bouquet ${product.name} - Fleurs Gourmandes 54`}
-                  fill
-                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover group-hover:scale-105 transition-transform duration-700"
-                />
-                {product.badge && (
-                  <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-sm px-4 py-1.5 rounded-full text-[10px] uppercase tracking-widest font-bold text-pink-600 shadow-sm border border-pink-50">
-                    {product.badge}
+      {/* ═══════════════════════════════════════════════════════════
+          1. EN-TÊTE ÉDITORIAL CENTRÉ (PageHeader partagé)
+      ═══════════════════════════════════════════════════════════ */}
+      <PageHeader
+        breadcrumbs={[
+          { label: "Accueil", href: "/" },
+          { label: "La Carte" },
+        ]}
+        eyebrow="Nancy (54) · Fait main"
+        title="Nos Créations Gourmandes"
+        subtitle="Bouquets et écrins de cupcakes floraux façonnés à la main sur commande — choisissez votre format, personnalisez vos parfums et réservez votre date."
+        showBottomBorder={false}
+      />
+
+      {/* ═══════════════════════════════════════════════════════════
+          2. BARRE DE RÉASSURANCE ÉDITORIALE (harmonie Home / PageHeader)
+      ═══════════════════════════════════════════════════════════ */}
+      <section
+        aria-label="Engagements Fleurs Gourmandes 54"
+        className="w-full bg-[#FDFBF9] pt-1 pb-2"
+      >
+        <div className="container mx-auto max-w-7xl px-4 sm:px-6 md:px-10">
+          <div className="max-w-6xl mx-auto rounded-2xl bg-[#FDF7F6]/85 border border-pink-100/90 shadow-[0_8px_28px_-18px_rgba(184,74,111,0.18)] px-4 py-4 sm:px-6 sm:py-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-4 lg:gap-0 lg:divide-x lg:divide-pink-200/60">
+              {trustPillars.map((pillar) => (
+                <div
+                  key={pillar.title}
+                  className="flex items-center gap-3 lg:justify-center lg:px-5 first:lg:pl-1 last:lg:pr-1"
+                >
+                  <span className="w-9 h-9 rounded-full bg-white border border-pink-100/90 shadow-2xs flex items-center justify-center shrink-0">
+                    <pillar.Icon
+                      className="w-4 h-4 text-[#B84A6F]"
+                      strokeWidth={1.6}
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-serif text-[14px] sm:text-[15px] text-stone-900 leading-tight">
+                      {pillar.title}
+                    </p>
+                    <p className="text-[11.5px] text-[#6B5B5E] font-light leading-snug mt-0.5">
+                      {pillar.detail}
+                    </p>
                   </div>
-                )}
-                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors duration-500" />
-              </div>
-              
-              <h3 className="font-serif text-2xl text-gray-900 mb-3 group-hover:text-pink-600 transition-colors">{product.name}</h3>
-              
-              <div className="w-8 h-px bg-pink-200 mb-4 transition-all duration-500 group-hover:w-16 group-hover:bg-pink-400" />
-              
-              <p className="text-gray-500 font-light text-sm mb-4">{product.description}</p>
-              <p className="text-xl font-serif text-pink-600 mb-6">{product.price} €</p>
-              
-              <div className="mt-auto w-full px-4 md:px-8">
-                <span className="w-full inline-flex items-center justify-center border border-stone-200 text-gray-700 rounded-full py-3 text-[11px] font-medium uppercase tracking-[0.2em] group-hover:border-pink-200 group-hover:bg-pink-50/50 group-hover:text-pink-600 transition-all duration-500">
-                  Commander <ArrowRight className="ml-2 w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                </span>
-              </div>
-            </Link>
-          ))}
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-        
-        <div className="mt-20 text-center">
-          <Link
-            href="/contact"
-            className="inline-flex flex-col md:flex-row items-center justify-center bg-white border border-stone-200 hover:border-pink-300 hover:shadow-md transition-all duration-300 shadow-sm rounded-3xl md:rounded-full px-8 py-6 md:py-4 group"
-          >
-            <span className="font-serif italic text-gray-700 mb-2 md:mb-0">
-              Besoin d&apos;une création sur-mesure ou XXL ?
-            </span>
-            <span className="hidden md:inline mx-4 text-pink-400">|</span>
-            <span className="text-sm font-bold text-pink-600 group-hover:text-pink-700 uppercase tracking-widest inline-flex items-center gap-2">
-              Plus de 50 cupcakes sur devis <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </span>
-          </Link>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════
+          3. CATALOGUE DES PRESTATIONS (Option A1 + aspect-square)
+      ═══════════════════════════════════════════════════════════ */}
+      <section id="collection" className="w-full pt-8 pb-10 md:pt-11 md:pb-14 bg-[#FDFBF9]">
+        <div className="container mx-auto max-w-7xl px-4 sm:px-6 md:px-10">
+          <PrestationsCatalog products={products} initialCategory={initialCategory} />
         </div>
-      </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════
+          4. LES SAVEURS — Style couture harmonisé avec la Home (md:grid-cols-3)
+      ═══════════════════════════════════════════════════════════ */}
+      {flavors.length > 0 && (
+        <section
+          id="saveurs"
+          className="w-full py-16 md:py-24 bg-[#FDF7F6]/80 border-t border-pink-100/80"
+        >
+          <div className="container mx-auto max-w-7xl px-4 sm:px-6 md:px-10">
+            <div className="text-center mb-12 md:mb-14">
+              <span className="text-pink-600/85 uppercase tracking-[0.4em] text-xs font-bold block mb-4">
+                Inclus dans votre composition
+              </span>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif text-stone-900 leading-tight">
+                Les saveurs à choisir à l&apos;étape suivante
+              </h2>
+              <div className="w-20 h-px bg-pink-300 mx-auto mt-6" />
+              <p className="text-stone-600 mt-6 max-w-xl mx-auto text-sm sm:text-base font-light leading-relaxed">
+                Sélectionnez vos inserts gourmands faits maison lors de la personnalisation de votre bouquet ou de votre écrin.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 items-stretch">
+              {flavors.map((flavor, i) => (
+                <div
+                  key={flavor.id}
+                  className="relative flex flex-col items-center justify-center text-center h-full min-h-[140px] sm:min-h-[155px] overflow-hidden rounded-[1.5rem] bg-gradient-to-b from-white via-white to-pink-50/30 p-6 sm:p-8 border border-pink-100/90 shadow-[0_4px_20px_-12px_rgba(28,25,23,0.07)]"
+                >
+                  {/* Cadre intérieur fin arrondi façon maison (identique à la Home) */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-2.5 rounded-[1.1rem] border border-pink-100/70 pointer-events-none"
+                  />
+
+                  <div className="relative z-10 flex flex-col items-center justify-center w-full">
+                    <span className="font-serif italic text-pink-600/85 text-xs sm:text-sm tracking-wide mb-2.5">
+                      N° {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="font-serif text-lg sm:text-2xl text-stone-900 leading-snug">
+                      {flavor.name}
+                    </span>
+                    <div className="mt-3.5 h-[2px] w-8 rounded-full bg-pink-200" aria-hidden="true" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ═══════════════════════════════════════════════════════════
+          5. SECTION FINALE UNIFIÉE — Livre d'Or + Bloc Sur-mesure / XXL
+      ═══════════════════════════════════════════════════════════ */}
+      <section
+        id="sur-mesure"
+        className="w-full py-16 md:py-24 bg-white border-t border-pink-100/70"
+      >
+        <div className="container mx-auto max-w-7xl px-4 sm:px-6 md:px-10">
+          {/* Extrait authentique du Livre d'Or intégré comme prélude éditorial */}
+          <div className="max-w-3xl mx-auto text-center mb-12 md:mb-14">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.3em] text-pink-600/85 block mb-3">
+              Extrait du Livre d&apos;Or
+            </span>
+            <blockquote className="font-serif italic text-lg sm:text-xl md:text-2xl text-stone-800 leading-relaxed">
+              &laquo; Un immense merci pour ce magnifique bouquet de cupcakes fleuris réalisé pour notre mariage ! Les invités ont adoré la beauté de la présentation et les parfums. &raquo;
+            </blockquote>
+            <p className="mt-3.5 text-xs uppercase tracking-[0.18em] text-stone-500 font-medium">
+              Sophie et Mickaël <span className="text-pink-400 mx-1.5" aria-hidden="true">·</span> Mariage
+            </p>
+            <div className="w-16 h-px bg-pink-200 mx-auto mt-8" aria-hidden="true" />
+          </div>
+
+          {/* Écrin papeterie Sur-mesure / Mariages / XXL */}
+          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#FDF2F0] via-[#FFF9F8] to-[#FDF2F0] border border-pink-200/70 shadow-[0_24px_60px_-24px_rgba(219,39,119,0.14)] px-6 py-12 sm:px-12 md:py-16 text-center">
+            <div
+              aria-hidden="true"
+              className="absolute inset-3.5 sm:inset-5 rounded-[1.5rem] border border-pink-200/50 pointer-events-none"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute -top-24 left-1/2 -translate-x-1/2 w-[480px] h-[480px] bg-pink-200/25 rounded-full blur-3xl pointer-events-none"
+            />
+
+            <div className="relative z-10 max-w-2xl mx-auto">
+              <span className="text-pink-600/85 uppercase tracking-[0.35em] text-xs font-bold block mb-4">
+                Mariages · Événements · XXL
+              </span>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif text-stone-900 mb-5 leading-tight">
+                Besoin d&apos;une création sur-mesure ou de plus de 50 cupcakes ?
+              </h2>
+
+              <div className="w-20 h-px bg-pink-300 mx-auto mb-6" />
+
+              <p className="text-stone-600 font-light text-sm sm:text-base md:text-lg max-w-xl mx-auto mb-9 leading-relaxed">
+                Mariage, baptême, baby shower ou réception d&apos;entreprise : imaginons ensemble une pièce maîtresse florale sur devis personnalisé, avec option livraison.
+              </p>
+
+              <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <Link
+                  href="/contact?subject=sur_mesure"
+                  className="group w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-pink-600 hover:bg-pink-700 text-white rounded-full pl-8 pr-3 py-3 text-xs sm:text-[13px] font-semibold uppercase tracking-[0.16em] shadow-lg shadow-pink-600/20 hover:shadow-xl hover:shadow-pink-600/30 hover:-translate-y-0.5 transition-all duration-300"
+                >
+                  <span>Demander un devis sur-mesure</span>
+                  <span className="w-8 h-8 rounded-full bg-white/15 group-hover:bg-white/25 flex items-center justify-center transition-colors duration-300">
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+                  </span>
+                </Link>
+
+                <Link
+                  href="/a-propos"
+                  className="w-full sm:w-auto inline-flex items-center justify-center bg-white/90 hover:bg-white text-stone-800 hover:text-pink-700 border border-pink-200/80 hover:border-pink-300 rounded-full px-7 py-4 text-xs sm:text-[13px] font-semibold uppercase tracking-[0.16em] shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"
+                >
+                  Découvrir l&apos;atelier
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   )
 }

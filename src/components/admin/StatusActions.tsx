@@ -19,20 +19,27 @@ type ActionConfig = {
 
 const STATUS_FLOW: Record<string, ActionConfig[]> = {
   PENDING: [
-    { next: "DEVIS_SENT", label: "Marquer devis envoyé", icon: Mail, color: "bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200" },
-    { next: "CONFIRMED", label: "Confirmer directement", icon: CheckCircle2, color: "bg-green-50 hover:bg-green-100 text-green-700 border border-green-200" },
-    { next: "CANCELLED", label: "Annuler la commande", icon: XCircle, color: "bg-white hover:bg-red-50 text-red-600 border border-red-100" },
+    { next: "DEVIS_SENT", label: "Marquer devis envoyé", icon: Mail, color: "bg-sky-50 hover:bg-sky-100/80 text-sky-800 border border-sky-200/80" },
+    { next: "CONFIRMED", label: "Confirmer directement", icon: CheckCircle2, color: "bg-emerald-50 hover:bg-emerald-100/80 text-emerald-800 border border-emerald-200/80" },
+    { next: "CANCELLED", label: "Annuler la commande", icon: XCircle, color: "bg-white hover:bg-rose-50 text-rose-700 border border-rose-200/70" },
   ],
   DEVIS_SENT: [
-    { next: "CONFIRMED", label: "Confirmer la commande", icon: CheckCircle2, color: "bg-green-50 hover:bg-green-100 text-green-700 border border-green-200" },
-    { next: "CANCELLED", label: "Annuler la commande", icon: XCircle, color: "bg-white hover:bg-red-50 text-red-600 border border-red-100" },
+    { next: "CONFIRMED", label: "Confirmer la commande", icon: CheckCircle2, color: "bg-emerald-50 hover:bg-emerald-100/80 text-emerald-800 border border-emerald-200/80" },
+    { next: "CANCELLED", label: "Annuler la commande", icon: XCircle, color: "bg-white hover:bg-rose-50 text-rose-700 border border-rose-200/70" },
   ],
   CONFIRMED: [
-    { next: "CANCELLED", label: "Annuler la commande", icon: XCircle, color: "bg-white hover:bg-red-50 text-red-600 border border-red-100" },
+    { next: "CANCELLED", label: "Annuler la commande", icon: XCircle, color: "bg-white hover:bg-rose-50 text-rose-700 border border-rose-200/70" },
   ],
   CANCELLED: [
-    { next: "PENDING", label: "Remettre en attente", icon: RotateCcw, color: "bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200" },
+    { next: "PENDING", label: "Remettre en attente", icon: RotateCcw, color: "bg-amber-50 hover:bg-amber-100/80 text-amber-800 border border-amber-200/80" },
   ],
+}
+
+const PASTEL_SELECT_STYLES: Record<string, string> = {
+  PENDING: "bg-amber-50/90 text-amber-800 border-amber-200/80",
+  DEVIS_SENT: "bg-sky-50/90 text-sky-800 border-sky-200/80",
+  CONFIRMED: "bg-emerald-50/90 text-emerald-800 border-emerald-200/80",
+  CANCELLED: "bg-rose-50/90 text-rose-700 border-rose-200/80",
 }
 
 const CONFIRM_TEXT: Record<string, { title: string; description: string; button: string; danger?: boolean }> = {
@@ -123,46 +130,46 @@ function ConfirmStatusDialog({
 
   return (
     <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="status-dialog-title">
-      <div className="absolute inset-0 bg-black/30 backdrop-blur-[1px]" onClick={onCancel} />
-      <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 animate-in fade-in zoom-in-95 duration-200">
+      <div className="absolute inset-0 bg-stone-900/30 backdrop-blur-[2px]" onClick={onCancel} />
+      <div className="relative bg-white rounded-3xl border border-[#EFE4E6] shadow-2xl w-full max-w-md p-6 animate-in fade-in zoom-in-95 duration-200">
         <div className="flex items-start gap-4">
-          <div className={`h-11 w-11 shrink-0 rounded-full flex items-center justify-center ${text.danger ? "bg-red-50 text-red-600" : "bg-pink-50 text-pink-600"}`}>
+          <div className={`h-11 w-11 shrink-0 rounded-2xl flex items-center justify-center ${text.danger ? "bg-rose-50 text-rose-600" : "bg-[#FDF2F5] text-pink-600"}`}>
             {text.danger ? <AlertTriangle className="h-5 w-5" /> : <CheckCircle2 className="h-5 w-5" />}
           </div>
           <div className="flex-1">
-            <h3 id="status-dialog-title" className="text-lg font-bold text-gray-900">{text.title}</h3>
-            <p className="text-sm text-gray-500 mt-1">
-              {customerName ? <>Commande de <strong className="text-gray-700">{customerName}</strong>. </> : null}
+            <h3 id="status-dialog-title" className="text-base font-semibold text-stone-900">{text.title}</h3>
+            <p className="text-sm text-stone-500 mt-1">
+              {customerName ? <>Commande de <strong className="text-stone-700 font-semibold">{customerName}</strong>. </> : null}
               {text.description}
             </p>
           </div>
         </div>
 
         {sendsEmail && (
-          <label className="mt-5 flex items-center gap-3 bg-stone-50 rounded-xl px-4 py-3 cursor-pointer select-none">
+          <label className="mt-5 flex items-center gap-3 bg-[#FAF7F6] border border-[#EFE4E6] rounded-xl px-4 py-3 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={notify}
               onChange={(e) => onNotifyChange(e.target.checked)}
-              className="h-4 w-4 accent-pink-600"
+              className="h-4 w-4 accent-pink-600 rounded"
             />
-            <span className="text-sm text-gray-700">
-              <Mail className="inline h-4 w-4 mr-1 -mt-0.5 text-gray-400" />
+            <span className="text-sm text-stone-700">
+              <Mail className="inline h-4 w-4 mr-1.5 -mt-0.5 text-stone-400" />
               Prévenir le client par email
             </span>
           </label>
         )}
 
         {error && (
-          <p className="mt-4 text-sm text-red-700 bg-red-50 border border-red-100 rounded-xl px-4 py-3" role="alert">{error}</p>
+          <p className="mt-4 text-sm text-rose-700 bg-rose-50 border border-rose-200/70 rounded-xl px-4 py-3" role="alert">{error}</p>
         )}
 
-        <div className="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+        <div className="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
           <button
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="px-5 py-3 rounded-xl text-sm font-medium text-gray-600 hover:bg-stone-100 transition-colors disabled:opacity-50"
+            className="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 bg-white border border-[#EAE0E2] hover:bg-stone-50 transition-colors disabled:opacity-50"
           >
             Retour
           </button>
@@ -171,8 +178,8 @@ function ConfirmStatusDialog({
             onClick={onConfirm}
             disabled={loading}
             autoFocus
-            className={`px-5 py-3 rounded-xl text-sm font-semibold text-white flex items-center justify-center gap-2 transition-colors disabled:opacity-60 ${
-              text.danger ? "bg-red-600 hover:bg-red-700" : "bg-gray-900 hover:bg-black"
+            className={`px-5 py-2.5 rounded-xl text-sm font-medium text-white flex items-center justify-center gap-2 transition-colors disabled:opacity-60 ${
+              text.danger ? "bg-rose-600 hover:bg-rose-700" : "bg-pink-600 hover:bg-pink-700 shadow-[0_2px_10px_-2px_rgba(219,39,119,0.4)]"
             }`}
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -193,7 +200,7 @@ export default function StatusActions({ bookingId, currentStatus, customerName }
 
   return (
     <>
-      <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+      <div className="flex flex-col sm:flex-row flex-wrap gap-2.5">
         {actions.map(action => {
           const Icon = action.icon
           return (
@@ -201,7 +208,7 @@ export default function StatusActions({ bookingId, currentStatus, customerName }
               key={action.next}
               onClick={() => request(action.next)}
               disabled={loading}
-              className={`w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-medium text-sm transition-all duration-200 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed ${action.color}`}
+              className={`w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${action.color}`}
             >
               <Icon className="w-4 h-4" />
               {action.label}
@@ -218,22 +225,24 @@ export default function StatusActions({ bookingId, currentStatus, customerName }
 export function QuickStatusSelect({ bookingId, currentStatus, customerName }: StatusActionsProps & { customerName?: string }) {
   const { request, dialog, loading } = useStatusChange(bookingId, customerName)
   const cfg = getStatusConfig(currentStatus)
+  const pastel = PASTEL_SELECT_STYLES[currentStatus] ?? cfg.badge
 
   return (
     <>
-      <div className={`relative inline-flex items-center rounded-full ${cfg.badge}`}>
+      <div className={`relative inline-flex items-center rounded-full border ${pastel}`}>
+        <span className={`w-1.5 h-1.5 rounded-full ml-2.5 shrink-0 ${cfg.dot}`} aria-hidden="true" />
         <select
           value={currentStatus}
           disabled={loading}
           onChange={(e) => e.target.value !== currentStatus && request(e.target.value)}
           aria-label={`Changer le statut (actuel : ${cfg.label})`}
-          className="appearance-none bg-transparent pl-2.5 pr-6 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-300"
+          className="appearance-none bg-transparent pl-1.5 pr-6 py-1 rounded-full text-[11px] font-medium cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-300"
         >
           {BOOKING_STATUSES.map((s) => (
-            <option key={s} value={s}>{getStatusConfig(s).label}</option>
+            <option key={s} value={s} className="text-stone-900 bg-white">{getStatusConfig(s).label}</option>
           ))}
         </select>
-        <ChevronDown className="pointer-events-none absolute right-1.5 h-3 w-3 opacity-70" />
+        <ChevronDown className="pointer-events-none absolute right-2 h-3 w-3 opacity-60" />
       </div>
       {dialog}
     </>

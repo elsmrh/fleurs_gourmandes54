@@ -91,40 +91,40 @@ export default function PromoManager({ initialPromos }: { initialPromos: PromoIt
   }
 
   const getPromoState = (p: PromoItem) => {
-    if (!p.active) return { label: "Désactivé", badge: "bg-gray-100 text-gray-500" }
-    if (p.expiresAt && new Date(p.expiresAt) < new Date()) return { label: "Expiré", badge: "bg-red-100 text-red-700" }
-    if (p.maxUses && p.usesCount >= p.maxUses) return { label: "Limite atteinte", badge: "bg-orange-100 text-orange-700" }
-    return { label: "Actif", badge: "bg-emerald-100 text-emerald-700" }
+    if (!p.active) return { label: "Désactivé", badge: "bg-stone-100 text-stone-600 border-stone-200/80", dot: "bg-stone-400" }
+    if (p.expiresAt && new Date(p.expiresAt) < new Date()) return { label: "Expiré", badge: "bg-rose-50 text-rose-700 border-rose-200/70", dot: "bg-rose-400" }
+    if (p.maxUses && p.usesCount >= p.maxUses) return { label: "Limite atteinte", badge: "bg-amber-50 text-amber-800 border-amber-200/70", dot: "bg-amber-400" }
+    return { label: "Actif", badge: "bg-emerald-50 text-emerald-800 border-emerald-200/70", dot: "bg-emerald-500" }
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Formulaire de création */}
-      <div className="bg-white rounded-3xl p-6 md:p-8 shadow-[0_2px_20px_-4px_rgba(0,0,0,0.05)] border border-stone-100">
-        <h2 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
-          <Plus className="w-5 h-5 text-pink-600" /> Ajouter un code promo
+      <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(24,16,20,0.03),0_8px_24px_-12px_rgba(24,16,20,0.05)] border border-[#EFE4E6]">
+        <h2 className="text-base font-semibold text-stone-900 mb-5 flex items-center gap-2">
+          <Plus className="w-4 h-4 text-pink-600" /> Ajouter un code promo
         </h2>
 
         <form onSubmit={handleCreate} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div className="lg:col-span-1">
-              <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Code *</label>
+              <label className="block text-[11px] font-semibold text-stone-500 uppercase tracking-[0.08em] mb-1.5">Code *</label>
               <input
                 type="text"
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
                 required
                 placeholder="MAMAN15"
-                className="w-full px-4 py-2.5 uppercase font-bold rounded-xl border border-gray-200 bg-stone-50 focus:bg-white focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-all"
+                className="w-full px-3.5 py-2.5 uppercase font-semibold text-sm rounded-xl border border-[#EAE0E2] bg-white text-stone-900 placeholder:text-stone-400 focus:ring-2 focus:ring-pink-100 focus:border-pink-400 outline-none transition-all"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Type</label>
+              <label className="block text-[11px] font-semibold text-stone-500 uppercase tracking-[0.08em] mb-1.5">Type</label>
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value as "PERCENTAGE" | "FIXED")}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-stone-50 focus:bg-white focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-all"
+                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[#EAE0E2] bg-white text-stone-900 focus:ring-2 focus:ring-pink-100 focus:border-pink-400 outline-none transition-all"
               >
                 <option value="PERCENTAGE">Pourcentage (%)</option>
                 <option value="FIXED">Montant fixe (€)</option>
@@ -132,7 +132,7 @@ export default function PromoManager({ initialPromos }: { initialPromos: PromoIt
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
+              <label className="block text-[11px] font-semibold text-stone-500 uppercase tracking-[0.08em] mb-1.5">
                 Valeur ({type === "PERCENTAGE" ? "%" : "€"}) *
               </label>
               <input
@@ -144,44 +144,44 @@ export default function PromoManager({ initialPromos }: { initialPromos: PromoIt
                 max={type === "PERCENTAGE" ? "100" : undefined}
                 step="0.01"
                 placeholder="10"
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-stone-50 focus:bg-white focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-all"
+                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[#EAE0E2] bg-white text-stone-900 placeholder:text-stone-400 tabular-nums focus:ring-2 focus:ring-pink-100 focus:border-pink-400 outline-none transition-all"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Max utilisations</label>
+              <label className="block text-[11px] font-semibold text-stone-500 uppercase tracking-[0.08em] mb-1.5">Max utilisations</label>
               <input
                 type="number"
                 value={maxUses}
                 onChange={(e) => setMaxUses(e.target.value)}
                 min="1"
                 placeholder="Illimité"
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-stone-50 focus:bg-white focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-all"
+                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[#EAE0E2] bg-white text-stone-900 placeholder:text-stone-400 tabular-nums focus:ring-2 focus:ring-pink-100 focus:border-pink-400 outline-none transition-all"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Expire le</label>
+              <label className="block text-[11px] font-semibold text-stone-500 uppercase tracking-[0.08em] mb-1.5">Expire le</label>
               <input
                 type="date"
                 value={expiresAt}
                 onChange={(e) => setExpiresAt(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-stone-50 focus:bg-white focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition-all"
+                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[#EAE0E2] bg-white text-stone-900 tabular-nums focus:ring-2 focus:ring-pink-100 focus:border-pink-400 outline-none transition-all"
               />
             </div>
           </div>
 
           {error && (
-            <p className="text-sm text-red-700 bg-red-50 border border-red-100 rounded-xl px-4 py-2.5 font-medium">
+            <p className="text-sm text-rose-700 bg-rose-50 border border-rose-200/70 rounded-xl px-4 py-2.5 font-medium">
               {error}
             </p>
           )}
 
-          <div className="flex justify-end pt-2">
+          <div className="flex justify-end pt-1">
             <button
               type="submit"
               disabled={isCreating}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-gray-900 hover:bg-gray-800 disabled:opacity-60 text-white font-bold rounded-xl shadow-sm transition-colors h-[44px]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-pink-600 hover:bg-pink-700 disabled:opacity-60 text-white text-sm font-medium rounded-xl shadow-[0_2px_10px_-2px_rgba(219,39,119,0.4)] transition-all"
             >
               {isCreating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
               Créer le code
@@ -191,30 +191,34 @@ export default function PromoManager({ initialPromos }: { initialPromos: PromoIt
       </div>
 
       {/* Liste des codes */}
-      <div className="bg-white rounded-3xl overflow-hidden shadow-[0_2px_20px_-4px_rgba(0,0,0,0.05)] border border-stone-100">
+      <div className="bg-white rounded-2xl overflow-hidden shadow-[0_1px_3px_rgba(24,16,20,0.03),0_8px_24px_-12px_rgba(24,16,20,0.05)] border border-[#EFE4E6]">
         {promos.length === 0 ? (
-          <div className="px-6 py-12 text-center text-gray-500">Aucun code promo configuré.</div>
+          <div className="p-6">
+            <div className="px-6 py-10 rounded-xl bg-[#FDF7F6]/70 border border-[#F2E7E9] text-center text-stone-500 text-sm">
+              Aucun code promo configuré.
+            </div>
+          </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-stone-50 border-b border-stone-100">
+              <thead className="bg-[#FAF7F6] border-b border-[#EFE4E6]">
                 <tr>
-                  <th className="px-6 py-4 font-semibold text-gray-500 text-xs uppercase tracking-wider">Code Promo</th>
-                  <th className="px-4 py-4 font-semibold text-gray-500 text-xs uppercase tracking-wider">Réduction</th>
-                  <th className="px-4 py-4 font-semibold text-gray-500 text-xs uppercase tracking-wider">Utilisations</th>
-                  <th className="px-4 py-4 font-semibold text-gray-500 text-xs uppercase tracking-wider">Validité</th>
-                  <th className="px-4 py-4 font-semibold text-gray-500 text-xs uppercase tracking-wider">Statut</th>
-                  <th className="px-6 py-4 font-semibold text-right text-gray-500 text-xs uppercase tracking-wider">Actions</th>
+                  <th className="px-6 py-3.5 font-semibold text-stone-500 text-[11px] uppercase tracking-[0.08em]">Code promo</th>
+                  <th className="px-4 py-3.5 font-semibold text-stone-500 text-[11px] uppercase tracking-[0.08em]">Réduction</th>
+                  <th className="px-4 py-3.5 font-semibold text-stone-500 text-[11px] uppercase tracking-[0.08em]">Utilisations</th>
+                  <th className="px-4 py-3.5 font-semibold text-stone-500 text-[11px] uppercase tracking-[0.08em]">Validité</th>
+                  <th className="px-4 py-3.5 font-semibold text-stone-500 text-[11px] uppercase tracking-[0.08em]">Statut</th>
+                  <th className="px-6 py-3.5 font-semibold text-right text-stone-500 text-[11px] uppercase tracking-[0.08em]">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-[#F3ECEE]">
                 {promos.map(promo => {
                   const state = getPromoState(promo)
                   return (
-                    <tr key={promo.id} className={`hover:bg-stone-50 transition-colors ${!promo.active ? "opacity-60" : ""}`}>
-                      <td className="px-6 py-4">
+                    <tr key={promo.id} className={`hover:bg-[#FDF9FA] transition-colors ${!promo.active ? "opacity-60" : ""}`}>
+                      <td className="px-6 py-3.5">
                         <div className="inline-flex items-center gap-2">
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-pink-50 text-pink-700 font-black tracking-widest rounded-md border border-pink-100">
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FDF2F5] text-pink-700 font-semibold tracking-wider text-xs rounded-lg border border-pink-200/70">
                             <Tag className="w-3.5 h-3.5" />
                             {promo.code}
                           </span>
@@ -222,45 +226,46 @@ export default function PromoManager({ initialPromos }: { initialPromos: PromoIt
                             type="button"
                             onClick={() => handleCopy(promo)}
                             title="Copier le code"
-                            className="p-1.5 rounded-lg text-gray-400 hover:text-pink-600 hover:bg-pink-50 transition-colors"
+                            className="p-1.5 rounded-lg text-stone-400 hover:text-pink-600 hover:bg-[#FDF2F5] transition-colors"
                           >
                             {copiedId === promo.id ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
                           </button>
                         </div>
                       </td>
-                      <td className="px-4 py-4 font-bold text-gray-900">
+                      <td className="px-4 py-3.5 font-semibold text-stone-900 tabular-nums">
                         {promo.type === "PERCENTAGE" ? (
-                          <span className="flex items-center gap-1 text-emerald-600"><Percent className="w-4 h-4"/> {promo.value}%</span>
+                          <span className="flex items-center gap-1 text-emerald-700"><Percent className="w-3.5 h-3.5"/> {promo.value}%</span>
                         ) : (
-                          <span className="flex items-center gap-1 text-emerald-600"><Euro className="w-4 h-4"/> {promo.value} €</span>
+                          <span className="flex items-center gap-1 text-emerald-700"><Euro className="w-3.5 h-3.5"/> {promo.value} €</span>
                         )}
                       </td>
-                      <td className="px-4 py-4 text-gray-600 font-medium">
+                      <td className="px-4 py-3.5 text-stone-600 font-medium tabular-nums">
                         {promo.usesCount}{promo.maxUses ? ` / ${promo.maxUses}` : " (illimité)"}
                       </td>
-                      <td className="px-4 py-4 text-gray-500 text-xs">
+                      <td className="px-4 py-3.5 text-stone-500 text-xs tabular-nums">
                         {promo.expiresAt ? (
-                          <span className="inline-flex items-center gap-1">
-                            <Calendar className="w-3.5 h-3.5 text-gray-400" />
+                          <span className="inline-flex items-center gap-1.5">
+                            <Calendar className="w-3.5 h-3.5 text-stone-400" />
                             Jusqu&apos;au {new Date(promo.expiresAt).toLocaleDateString("fr-FR")}
                           </span>
                         ) : (
-                          <span className="text-gray-400">Sans limite</span>
+                          <span className="text-stone-400">Sans limite</span>
                         )}
                       </td>
-                      <td className="px-4 py-4">
-                        <span className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider ${state.badge}`}>
+                      <td className="px-4 py-3.5">
+                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border ${state.badge}`}>
+                          <span className={`w-1.5 h-1.5 rounded-full ${state.dot}`} />
                           {state.label}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-right">
+                      <td className="px-6 py-3.5 text-right">
                         <div className="inline-flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() => handleToggle(promo)}
                             disabled={loadingId === promo.id}
                             title={promo.active ? "Désactiver ce code" : "Réactiver ce code"}
-                            className="p-2 rounded-lg text-gray-400 hover:text-gray-800 hover:bg-stone-100 transition-colors"
+                            className="p-2 rounded-lg text-stone-400 hover:text-stone-800 hover:bg-stone-100 transition-colors"
                           >
                             {loadingId === promo.id ? (
                               <Loader2 className="w-4 h-4 animate-spin" />
@@ -275,7 +280,7 @@ export default function PromoManager({ initialPromos }: { initialPromos: PromoIt
                             onClick={() => setConfirmDelete(promo)}
                             disabled={loadingId === promo.id}
                             title="Supprimer"
-                            className="text-gray-400 hover:text-red-500 transition-colors p-2 rounded-lg hover:bg-red-50"
+                            className="text-stone-400 hover:text-rose-600 transition-colors p-2 rounded-lg hover:bg-rose-50"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -293,24 +298,24 @@ export default function PromoManager({ initialPromos }: { initialPromos: PromoIt
       {/* Modale de confirmation de suppression */}
       {confirmDelete && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center p-4" role="dialog" aria-modal="true">
-          <div className="absolute inset-0 bg-black/30 backdrop-blur-[1px]" onClick={() => setConfirmDelete(null)} />
-          <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-6">
+          <div className="absolute inset-0 bg-stone-900/30 backdrop-blur-[2px]" onClick={() => setConfirmDelete(null)} />
+          <div className="relative bg-white rounded-3xl border border-[#EFE4E6] shadow-2xl w-full max-w-md p-6">
             <div className="flex items-start gap-4">
-              <div className="h-11 w-11 shrink-0 rounded-full bg-red-50 text-red-600 flex items-center justify-center">
+              <div className="h-11 w-11 shrink-0 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
                 <AlertTriangle className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Supprimer le code {confirmDelete.code} ?</h3>
-                <p className="text-sm text-gray-500 mt-1">
+                <h3 className="text-base font-semibold text-stone-900">Supprimer le code {confirmDelete.code} ?</h3>
+                <p className="text-sm text-stone-500 mt-1">
                   Cette action est définitive. Astuce : vous pouvez simplement le désactiver avec l&apos;icône œil pour le réutiliser plus tard.
                 </p>
               </div>
             </div>
-            <div className="mt-6 flex justify-end gap-3">
+            <div className="mt-6 flex justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setConfirmDelete(null)}
-                className="px-5 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-stone-100 transition-colors"
+                className="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 bg-white border border-[#EAE0E2] hover:bg-stone-50 transition-colors"
               >
                 Annuler
               </button>
@@ -318,7 +323,7 @@ export default function PromoManager({ initialPromos }: { initialPromos: PromoIt
                 type="button"
                 onClick={handleConfirmDelete}
                 disabled={loadingId === confirmDelete.id}
-                className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 flex items-center gap-2 transition-colors"
+                className="px-5 py-2.5 rounded-xl text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 flex items-center gap-2 transition-colors"
               >
                 {loadingId === confirmDelete.id && <Loader2 className="w-4 h-4 animate-spin" />}
                 Supprimer

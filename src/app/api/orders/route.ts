@@ -27,6 +27,8 @@ const orderSchema = z.object({
   customerName: z.string().min(2, "Le nom est requis"),
   customerEmail: z.string().email("Email invalide"),
   customerPhone: z.string().min(8, "Numéro de téléphone invalide"),
+  // Options / Extras cadeaux choisis (IDs vérifiés côté serveur)
+  addonIds: z.array(z.string().min(1)).max(20).optional(),
   // Le montant de la remise n'est JAMAIS accepté depuis le client :
   // il est recalculé ici à partir du code promo.
   promoCode: z.string().optional(),
@@ -180,6 +182,9 @@ export async function POST(request: NextRequest) {
           },
           status: { not: "CANCELLED" },
         },
+        include: {
+          addons: true,
+        },
       });
 
       const currentOrdersCount = bookingsOnDate.length;
@@ -209,9 +214,22 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // 7. Calcul du prix et de la remise promotionnelle côté serveur
+    // 7. Validation côté serveur des extras actifs + calcul du prix et de la remise
+    const uniqueAddonIds = Array.from(new Set(data.addonIds || []));
+    const activeAddons =
+      uniqueAddonIds.length > 0
+        ? await prisma.addon.findMany({
+            where: {
+              id: { in: uniqueAddonIds },
+              isActive: true,
+            },
+            orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+          })
+        : [];
+
     const prestationPrice = service.price;
-    const rawTotal = prestationPrice * data.quantity;
+    const addonsTotal = activeAddons.reduce((sum, addon) => sum + addon.price, 0);
+    const rawTotal = prestationPrice * data.quantity + addonsTotal;
 
     const promo = await resolvePromo(data.promoCode, rawTotal);
     const discountAmount = promo?.discountAmount ?? 0;
@@ -225,7 +243,7 @@ export async function POST(request: NextRequest) {
         .catch(() => {});
     }
 
-    // 8. Enregistrement de la commande en base de données
+    // 8. Enregistrement de la commande et du snapshot immuable des extras en base
     let notes = data.notes || "";
     if (promo) {
       notes = `[CODE PROMO UTILISÉ : ${promo.code}]\n${notes}`;
@@ -246,9 +264,31 @@ export async function POST(request: NextRequest) {
         message: data.message || null,
         notes: notes,
         discountAmount,
+        serviceId: service.id,
         status: "PENDING",
+        ...(activeAddons.length > 0
+          ? {
+              addons: {
+                create: activeAddons.map((addon) => ({
+                  addonId: addon.id,
+                  name: addon.name,
+                  price: addon.price,
+                  quantity: 1,
+                })),
+              },
+            }
+          : {}),
+      },
+      include: {
+        addons: true,
       },
     });
+
+    const emailAddons = booking.addons.map((a) => ({
+      name: a.name,
+      price: a.price,
+      quantity: a.quantity,
+    }));
 
     // 9. Envoi des emails de notification (non-bloquant)
     const adminEmail = process.env.ADMIN_EMAIL || "contact@fleurs-gourmandes54.fr";
@@ -272,6 +312,7 @@ export async function POST(request: NextRequest) {
           prestationName: service.name,
           prestationPrice: prestationPrice,
           quantity: data.quantity,
+          addons: emailAddons,
           total,
           eventDate: formattedDate,
           eventType: data.eventType,
@@ -295,6 +336,7 @@ export async function POST(request: NextRequest) {
           customerFirstName: data.customerName.split(" ")[0],
           prestationName: service.name,
           quantity: data.quantity,
+          addons: emailAddons,
           eventDate: formattedDate,
           total,
         }),
@@ -303,7 +345,12 @@ export async function POST(request: NextRequest) {
       console.error("Failed to send client email:", emailErr);
     }
 
-    return NextResponse.json({ success: true, orderId: booking.id });
+    return NextResponse.json({
+      success: true,
+      orderId: booking.id,
+      total,
+      addons: emailAddons,
+    });
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(

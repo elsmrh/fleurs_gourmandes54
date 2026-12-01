@@ -21,10 +21,14 @@ export default async function SettingsPage() {
   const depositPercent = getSetting("default_deposit_percent", "30")
 
   return (
-    <div className="space-y-8 max-w-4xl mx-auto pb-12">
+    <div className="space-y-6 max-w-4xl mx-auto pb-12">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Paramètres Généraux</h1>
-        <p className="text-gray-500 text-sm mt-1">Configurez le comportement de votre boutique en ligne et de vos documents.</p>
+        <h1 className="font-serif text-2xl sm:text-[1.75rem] font-semibold text-stone-900 tracking-tight">
+          Paramètres généraux
+        </h1>
+        <p className="text-stone-500 text-sm mt-1">
+          Configurez le comportement de votre boutique en ligne et de vos documents.
+        </p>
       </div>
 
       <SettingsForm

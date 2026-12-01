@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   // Build autonome pour Docker (.next/standalone + server.js)
   output: "standalone",
   images: {
+    // Compression moderne automatique (÷6 à ÷10 sur les PNG produits)
+    formats: ["image/avif", "image/webp"],
     remotePatterns: [
       {
         protocol: "https",

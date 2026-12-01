@@ -128,20 +128,22 @@ export default function FlavorManager({ initialFlavors }: FlavorManagerProps) {
   return (
     <div className="space-y-6">
       {/* Add new flavor */}
-      <div className="bg-white rounded-xl border border-gray-100 p-6">
-        <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">Ajouter un parfum</h3>
-        <div className="flex gap-3">
+      <div className="bg-white rounded-2xl border border-[#EFE4E6] shadow-[0_1px_3px_rgba(24,16,20,0.03),0_8px_24px_-12px_rgba(24,16,20,0.05)] p-5 sm:p-6">
+        <h2 className="text-[11px] font-semibold text-stone-500 uppercase tracking-[0.08em] mb-3.5">
+          Ajouter un parfum
+        </h2>
+        <div className="flex gap-2.5">
           <Input
             value={newName}
             onChange={e => setNewName(e.target.value)}
             onKeyDown={e => e.key === "Enter" && handleAdd()}
             placeholder="Ex : Tiramisu, Caramel beurre salé..."
-            className="flex-1 bg-stone-50 border-stone-200 focus:border-pink-300 focus:ring-pink-300 rounded-xl"
+            className="flex-1 bg-white border-[#EAE0E2] focus-visible:border-pink-400 focus-visible:ring-pink-100 rounded-xl h-10"
           />
           <Button
             onClick={handleAdd}
             disabled={isAdding || !newName.trim()}
-            className="bg-pink-500 hover:bg-pink-600 text-white rounded-xl"
+            className="bg-pink-600 hover:bg-pink-700 text-white rounded-xl shadow-[0_2px_10px_-2px_rgba(219,39,119,0.4)] h-10 px-4 text-xs font-medium"
           >
             {isAdding ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
             Ajouter
@@ -150,32 +152,34 @@ export default function FlavorManager({ initialFlavors }: FlavorManagerProps) {
       </div>
 
       {/* Flavors list */}
-      <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-50 flex justify-between items-center">
-          <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider">
+      <div className="bg-white rounded-2xl border border-[#EFE4E6] shadow-[0_1px_3px_rgba(24,16,20,0.03),0_8px_24px_-12px_rgba(24,16,20,0.05)] overflow-hidden">
+        <div className="px-5 sm:px-6 py-4 border-b border-[#EFE4E6] bg-[#FAF7F6]/80 flex justify-between items-center">
+          <h2 className="text-[11px] font-semibold text-stone-500 uppercase tracking-[0.08em] tabular-nums">
             Parfums ({flavors.length})
-          </h3>
-          <span className="text-xs text-gray-400">
-            {flavors.filter(f => f.active).length} actifs
+          </h2>
+          <span className="text-xs text-stone-500 tabular-nums">
+            {flavors.filter(f => f.active).length} actif{flavors.filter(f => f.active).length > 1 ? "s" : ""}
           </span>
         </div>
 
         {flavors.length === 0 ? (
-          <div className="text-center py-12 text-gray-400">
-            <p>Aucun parfum configuré.</p>
-            <p className="text-sm mt-1">Ajoutez-en un ci-dessus.</p>
+          <div className="p-6">
+            <div className="text-center py-10 rounded-xl bg-[#FDF7F6]/70 border border-[#F2E7E9] text-stone-500">
+              <p className="text-sm font-medium text-stone-700">Aucun parfum configuré.</p>
+              <p className="text-xs text-stone-400 mt-1">Ajoutez-en un ci-dessus.</p>
+            </div>
           </div>
         ) : (
-          <ul className="divide-y divide-gray-50">
+          <ul className="divide-y divide-[#F3ECEE]">
             {flavors.map((flavor, index) => (
               <li
                 key={flavor.id}
-                className={`flex items-center justify-between gap-3 px-6 py-4 transition-colors ${
-                  !flavor.active ? "opacity-50 bg-stone-50" : "hover:bg-stone-50/50"
+                className={`flex items-center justify-between gap-3 px-5 sm:px-6 py-3.5 transition-colors ${
+                  !flavor.active ? "opacity-60 bg-[#FAF7F6]/70" : "hover:bg-[#FDF9FA]"
                 }`}
               >
                 <div className="flex items-center gap-3 flex-1 min-w-0">
-                  <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${flavor.active ? "bg-pink-400" : "bg-gray-300"}`} />
+                  <div className={`w-2 h-2 rounded-full shrink-0 ${flavor.active ? "bg-pink-500" : "bg-stone-300"}`} />
                   {editingId === flavor.id ? (
                     <div className="flex items-center gap-2 flex-1 max-w-xs">
                       <input
@@ -187,12 +191,12 @@ export default function FlavorManager({ initialFlavors }: FlavorManagerProps) {
                           if (e.key === "Escape") setEditingId(null)
                         }}
                         autoFocus
-                        className="flex-1 px-3 py-1 text-sm font-medium rounded-lg border border-pink-300 bg-white focus:outline-none focus:ring-2 focus:ring-pink-400"
+                        className="flex-1 px-3 py-1.5 text-sm font-medium rounded-xl border border-pink-400 bg-white focus:outline-none focus:ring-2 focus:ring-pink-100"
                       />
                       <button
                         type="button"
                         onClick={() => handleRename(flavor)}
-                        className="p-1.5 rounded-lg bg-pink-500 text-white hover:bg-pink-600"
+                        className="p-1.5 rounded-lg bg-pink-600 text-white hover:bg-pink-700 transition-colors"
                         title="Valider"
                       >
                         <Check className="w-3.5 h-3.5" />
@@ -200,7 +204,7 @@ export default function FlavorManager({ initialFlavors }: FlavorManagerProps) {
                       <button
                         type="button"
                         onClick={() => setEditingId(null)}
-                        className="p-1.5 rounded-lg bg-stone-100 text-gray-500 hover:bg-stone-200"
+                        className="p-1.5 rounded-lg bg-stone-100 text-stone-500 hover:bg-stone-200 transition-colors"
                         title="Annuler"
                       >
                         <X className="w-3.5 h-3.5" />
@@ -208,22 +212,22 @@ export default function FlavorManager({ initialFlavors }: FlavorManagerProps) {
                     </div>
                   ) : (
                     <>
-                      <span className={`font-medium truncate ${flavor.active ? "text-gray-900" : "text-gray-400 line-through"}`}>
+                      <span className={`font-medium text-sm truncate ${flavor.active ? "text-stone-900" : "text-stone-400 line-through"}`}>
                         {flavor.name}
                       </span>
                       {!flavor.active && (
-                        <span className="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">Désactivé</span>
+                        <span className="text-[10px] font-medium text-stone-500 bg-stone-100 border border-stone-200 px-2 py-0.5 rounded-full">Désactivé</span>
                       )}
                     </>
                   )}
                 </div>
 
-                <div className="flex items-center gap-1 md:gap-2">
+                <div className="flex items-center gap-1 md:gap-1.5">
                   <button
                     onClick={() => handleMove(index, 'up')}
                     disabled={loadingId !== null || index === 0}
                     title="Monter"
-                    className="p-1.5 md:p-2 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition-colors disabled:opacity-30"
+                    className="p-1.5 md:p-2 rounded-lg hover:bg-stone-100 text-stone-400 hover:text-stone-700 transition-colors disabled:opacity-30"
                   >
                     <ArrowUp className="w-4 h-4" />
                   </button>
@@ -231,12 +235,12 @@ export default function FlavorManager({ initialFlavors }: FlavorManagerProps) {
                     onClick={() => handleMove(index, 'down')}
                     disabled={loadingId !== null || index === flavors.length - 1}
                     title="Descendre"
-                    className="p-1.5 md:p-2 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition-colors disabled:opacity-30"
+                    className="p-1.5 md:p-2 rounded-lg hover:bg-stone-100 text-stone-400 hover:text-stone-700 transition-colors disabled:opacity-30"
                   >
                     <ArrowDown className="w-4 h-4" />
                   </button>
                   
-                  <div className="w-px h-6 bg-gray-200 mx-1 md:mx-2" />
+                  <div className="w-px h-5 bg-[#EFE4E6] mx-1" />
 
                   <button
                     onClick={() => {
@@ -245,7 +249,7 @@ export default function FlavorManager({ initialFlavors }: FlavorManagerProps) {
                     }}
                     disabled={loadingId === flavor.id}
                     title="Renommer"
-                    className="p-1.5 md:p-2 rounded-lg hover:bg-blue-50 text-gray-400 hover:text-blue-600 transition-colors"
+                    className="p-1.5 md:p-2 rounded-lg hover:bg-sky-50 text-stone-400 hover:text-sky-700 transition-colors"
                   >
                     <Edit2 className="w-4 h-4" />
                   </button>
@@ -254,7 +258,7 @@ export default function FlavorManager({ initialFlavors }: FlavorManagerProps) {
                     onClick={() => handleToggle(flavor)}
                     disabled={loadingId === flavor.id}
                     title={flavor.active ? "Désactiver" : "Activer"}
-                    className="p-1.5 md:p-2 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition-colors"
+                    className="p-1.5 md:p-2 rounded-lg hover:bg-amber-50 text-stone-400 hover:text-amber-700 transition-colors"
                   >
                     {loadingId === flavor.id ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -268,7 +272,7 @@ export default function FlavorManager({ initialFlavors }: FlavorManagerProps) {
                     onClick={() => setConfirmDelete(flavor)}
                     disabled={loadingId === flavor.id}
                     title="Supprimer"
-                    className="p-1.5 md:p-2 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors"
+                    className="p-1.5 md:p-2 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -279,30 +283,30 @@ export default function FlavorManager({ initialFlavors }: FlavorManagerProps) {
         )}
       </div>
 
-      <p className="text-xs text-gray-400 text-center">
+      <p className="text-xs text-stone-400 text-center">
         Les parfums désactivés ne sont plus proposés aux clients, mais restent dans l&apos;historique des commandes existantes.
       </p>
 
       {confirmDelete && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center p-4" role="dialog" aria-modal="true">
-          <div className="absolute inset-0 bg-black/30 backdrop-blur-[1px]" onClick={() => setConfirmDelete(null)} />
-          <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-6">
+          <div className="absolute inset-0 bg-stone-900/30 backdrop-blur-[2px]" onClick={() => setConfirmDelete(null)} />
+          <div className="relative bg-white rounded-3xl border border-[#EFE4E6] shadow-2xl w-full max-w-md p-6">
             <div className="flex items-start gap-4">
-              <div className="h-11 w-11 shrink-0 rounded-full bg-red-50 text-red-600 flex items-center justify-center">
+              <div className="h-11 w-11 shrink-0 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
                 <AlertTriangle className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Supprimer « {confirmDelete.name} » ?</h3>
-                <p className="text-sm text-gray-500 mt-1">
+                <h3 className="text-base font-semibold text-stone-900">Supprimer « {confirmDelete.name} » ?</h3>
+                <p className="text-sm text-stone-500 mt-1">
                   Ce parfum sera définitivement supprimé. Vous pouvez aussi simplement le désactiver (icône œil) s&apos;il est temporairement indisponible.
                 </p>
               </div>
             </div>
-            <div className="mt-6 flex justify-end gap-3">
+            <div className="mt-6 flex justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setConfirmDelete(null)}
-                className="px-5 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-stone-100 transition-colors"
+                className="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 bg-white border border-[#EAE0E2] hover:bg-stone-50 transition-colors"
               >
                 Annuler
               </button>
@@ -310,7 +314,7 @@ export default function FlavorManager({ initialFlavors }: FlavorManagerProps) {
                 type="button"
                 onClick={handleConfirmDelete}
                 disabled={loadingId === confirmDelete.id}
-                className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 flex items-center gap-2 transition-colors"
+                className="px-5 py-2.5 rounded-xl text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 flex items-center gap-2 transition-colors"
               >
                 {loadingId === confirmDelete.id && <Loader2 className="w-4 h-4 animate-spin" />}
                 Supprimer

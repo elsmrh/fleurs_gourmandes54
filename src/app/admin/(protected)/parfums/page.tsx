@@ -7,10 +7,12 @@ export default async function ParfumsPage() {
   })
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="space-y-6 max-w-2xl pb-10">
       <div>
-        <h2 className="text-2xl font-semibold text-gray-900">Gestion des Parfums</h2>
-        <p className="text-gray-500 text-sm mt-1">
+        <h1 className="font-serif text-2xl sm:text-[1.75rem] font-semibold text-stone-900 tracking-tight">
+          Gestion des parfums
+        </h1>
+        <p className="text-stone-500 text-sm mt-1">
           Les parfums actifs apparaissent dans le formulaire de commande client.
         </p>
       </div>

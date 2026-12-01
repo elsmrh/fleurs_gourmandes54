@@ -36,10 +36,12 @@ export default async function CalendarPage() {
   const minNoticeHours = minNoticeSetting ? parseInt(minNoticeSetting.value, 10) : 48
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-8">
       <div>
-        <h2 className="text-2xl font-semibold text-gray-900">Calendrier des prestations</h2>
-        <p className="text-gray-500 text-sm mt-1">
+        <h1 className="font-serif text-2xl sm:text-[1.75rem] font-semibold text-stone-900 tracking-tight">
+          Calendrier des prestations
+        </h1>
+        <p className="text-stone-500 text-sm mt-1">
           Vue d&apos;ensemble des commandes et événements à venir. Cliquez sur une date ou bloquez une période de congés.
         </p>
       </div>

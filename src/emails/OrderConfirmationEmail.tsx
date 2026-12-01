@@ -1,9 +1,16 @@
 import * as React from "react";
 
+interface OrderEmailAddon {
+  name: string;
+  price: number;
+  quantity?: number;
+}
+
 interface OrderConfirmationEmailProps {
   customerFirstName: string;
   prestationName: string;
   quantity: number;
+  addons?: OrderEmailAddon[];
   eventDate: string;
   total: number;
 }
@@ -12,6 +19,7 @@ export function OrderConfirmationEmail({
   customerFirstName,
   prestationName,
   quantity,
+  addons = [],
   eventDate,
   total,
 }: OrderConfirmationEmailProps) {
@@ -28,10 +36,20 @@ export function OrderConfirmationEmail({
 
       <div style={{ margin: "30px 0", padding: "20px", background: "white", borderRadius: "12px", border: "1px solid #f3e8ff" }}>
         <h3 style={{ color: "#ec4899", marginBottom: "12px" }}>Récapitulatif</h3>
-        <p style={{ margin: "4px 0", color: "#444" }}><strong>Bouquet :</strong> {prestationName}</p>
+        <p style={{ margin: "4px 0", color: "#444" }}><strong>Création :</strong> {prestationName}</p>
         <p style={{ margin: "4px 0", color: "#444" }}><strong>Quantité :</strong> {quantity}</p>
+        {addons.length > 0 && (
+          <div style={{ margin: "10px 0", paddingTop: "8px", borderTop: "1px solid #fce7f3" }}>
+            <p style={{ margin: "0 0 6px 0", color: "#444" }}><strong>Options et extras :</strong></p>
+            {addons.map((addon, idx) => (
+              <p key={idx} style={{ margin: "3px 0", color: "#555", fontSize: "14px" }}>
+                • {addon.name} (+{addon.price} €)
+              </p>
+            ))}
+          </div>
+        )}
         <p style={{ margin: "4px 0", color: "#444" }}><strong>Date :</strong> {eventDate}</p>
-        <p style={{ margin: "4px 0", color: "#444" }}><strong>Prix indicatif :</strong> {total} €</p>
+        <p style={{ margin: "8px 0 0 0", color: "#444" }}><strong>Prix indicatif :</strong> {total} €</p>
       </div>
 
       <p style={{ color: "#999", fontSize: "13px", textAlign: "center", lineHeight: "1.6" }}>
@@ -41,9 +59,8 @@ export function OrderConfirmationEmail({
       </p>
 
       <p style={{ color: "#ccc", fontSize: "11px", textAlign: "center", marginTop: "30px" }}>
-        Fleurs Gourmandes 54 — Nancy &amp; alentours
+        Fleurs Gourmandes 54 — Nancy et alentours
       </p>
     </div>
   );
 }
-

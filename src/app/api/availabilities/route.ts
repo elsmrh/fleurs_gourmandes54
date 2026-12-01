@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { calculateBookingTotal } from "@/lib/orders";
 
 export const dynamic = 'force-dynamic'
 
@@ -26,7 +27,10 @@ export async function GET(request: NextRequest) {
         where: {
           eventDate: { gte: new Date() },
           status: { not: "CANCELLED" }
-        }
+        },
+        include: {
+          addons: true,
+        },
       })
 
       const dailyStats = new Map<string, { count: number, revenue: number }>()
@@ -38,15 +42,7 @@ export async function GET(request: NextRequest) {
         }
         const stats = dailyStats.get(dateStr)!
         stats.count += 1
-        
-        let suppsTotal = 0
-        try {
-          const supps = typeof b.supplements === 'string' ? JSON.parse(b.supplements) : b.supplements
-          if (Array.isArray(supps)) suppsTotal = supps.reduce((acc, s) => acc + (Number(s.price) || 0), 0)
-        } catch (e) {}
-        
-        const total = (b.prestationPrice * b.quantity) + suppsTotal - (b.discountAmount || 0)
-        stats.revenue += total
+        stats.revenue += calculateBookingTotal(b)
       })
 
       dailyStats.forEach((stats, dateStr) => {

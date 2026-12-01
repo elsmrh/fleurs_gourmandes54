@@ -5,10 +5,10 @@ export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
   title: "Mentions Légales | Fleurs Gourmandes 54",
-  description: "Mentions légales du site Fleurs Gourmandes 54, créations artisanales de bouquets de cupcakes floraux à Heillecourt et Nancy (54).",
+  description: "Mentions légales du site Fleurs Gourmandes 54, créations artisanales de bouquets de cupcakes floraux à Nancy (54).",
 }
 
-const DEFAULT_ADDRESS = "Atelier Fleurs Gourmandes 54 — 54180 Heillecourt (Grand Nancy), France"
+const DEFAULT_ADDRESS = "Atelier Fleurs Gourmandes 54 — 54000 Nancy, France"
 const DEFAULT_SIRET = "Entreprise Individuelle — Numéro SIRET communiqué sur devis et facture"
 const CONTACT_EMAIL = "contact@fleurs-gourmandes54.fr"
 const INSTAGRAM_HANDLE = "@fleurs_gourmandes54"
@@ -69,7 +69,7 @@ export default async function MentionsLegalesPage() {
               {CONTACT_EMAIL}
             </a>
             <br />
-            <strong>Contact &amp; Réseaux :</strong> Via le{" "}
+            <strong>Contact et Réseaux :</strong> Via le{" "}
             <a
               href="/contact"
               className="text-pink-600 hover:text-pink-700 underline underline-offset-2"

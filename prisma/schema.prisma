@@ -20,21 +20,25 @@ model User {
 }
 
 model Service {
-  id          String    @id @default(cuid())
-  name        String
-  description String?
-  price       Float
-  imageUrl    String?
-  badge       String?
-  active      Boolean   @default(true)
-  order       Int       @default(0)
-  bookings    Booking[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id              String    @id @default(cuid())
+  name            String
+  description     String?
+  price           Float
+  imageUrl        String?
+  badge           String?
+  active          Boolean   @default(true)
+  order           Int       @default(0)
+  upsellServiceId String?
+  upsellService   Service?  @relation("ServiceUpsell", fields: [upsellServiceId], references: [id], onDelete: SetNull)
+  upsoldBy        Service[] @relation("ServiceUpsell")
+  upsellTagline   String?
+  bookings        Booking[]
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 }
 
 model Booking {
-  id              String   @id @default(cuid())
+  id              String         @id @default(cuid())
   // Client info
   customerName    String
   customerEmail   String
@@ -42,25 +46,52 @@ model Booking {
   // Prestation
   prestationName  String
   prestationPrice Float
-  quantity        Int      @default(1)
+  quantity        Int            @default(1)
   // Event details
   eventDate       DateTime
-  eventType       String?  // Mariage, Anniversaire, Baptême, etc.
+  eventType       String?        // Mariage, Anniversaire, Baptême, etc.
   // Personalisation
-  flavors         String?  // Parfums souhaités
-  allergies       String?  // Allergies à signaler
-  message         String?  // Message sur la création
-  notes           String?  // Notes supplémentaires
+  flavors         String?        // Parfums souhaités
+  allergies       String?        // Allergies à signaler
+  message         String?        // Message sur la création
+  notes           String?        // Notes supplémentaires
   // Status
-  status          String   @default("PENDING") // PENDING, DEVIS_SENT, CONFIRMED, CANCELLED
-  // Lignes supplémentaires (ex: livraison, options)
-  supplements     Json?    @default("[]")
-  discountAmount  Float    @default(0)
+  status          String         @default("PENDING") // PENDING, DEVIS_SENT, CONFIRMED, CANCELLED
+  // Lignes supplémentaires (ex: livraison, options manuelles admin)
+  supplements     Json?          @default("[]")
+  discountAmount  Float          @default(0)
+  // Extras / options cadeaux choisis à la commande (snapshot immuable)
+  addons          BookingAddon[]
   // Legacy relation (optional)
   serviceId       String?
-  service         Service? @relation(fields: [serviceId], references: [id])
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  service         Service?       @relation(fields: [serviceId], references: [id])
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
+
+model Addon {
+  id            String         @id @default(cuid())
+  name          String
+  description   String?
+  price         Float
+  imageUrl      String?
+  isActive      Boolean        @default(true)
+  sortOrder     Int            @default(0)
+  bookingAddons BookingAddon[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model BookingAddon {
+  id        String   @id @default(cuid())
+  bookingId String
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  addonId   String?
+  addon     Addon?   @relation(fields: [addonId], references: [id], onDelete: SetNull)
+  name      String
+  price     Float
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
 }
 
 model Availability {
@@ -102,4 +133,17 @@ model PromoCode {
   expiresAt   DateTime?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String
+  status    String   @default("NEW") // NEW, READ, REPLIED, ARCHIVED
+  adminNote String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

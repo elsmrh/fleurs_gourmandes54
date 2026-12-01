@@ -57,7 +57,7 @@ export function StatusUpdateEmail({
       )}
 
       <p style={{ color: "#999", fontSize: "13px", textAlign: "center", marginTop: "30px" }}>
-        Fleurs Gourmandes 54 — Nancy &amp; alentours
+        Fleurs Gourmandes 54 — Nancy et alentours
       </p>
     </div>
   );

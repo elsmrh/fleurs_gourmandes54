@@ -1,128 +1,167 @@
-"use client"
+import type { Metadata } from "next"
+import { Suspense } from "react"
+import { prisma } from "@/lib/prisma"
+import PageHeader from "@/components/PageHeader"
+import CommanderClient, { CheckoutSkeleton } from "@/components/CommanderClient"
+import type { AddonOption, ServiceOption } from "@/components/OrderForm"
 
-import { useSearchParams } from "next/navigation"
-import { Suspense, useState, useEffect } from "react"
-import OrderForm, { ServiceOption } from "@/components/OrderForm"
-import Link from "next/link"
-import { ArrowLeft } from "lucide-react"
-
-function OrderContent() {
-  const searchParams = useSearchParams()
-  const serviceId = searchParams.get("serviceId") || ""
-  const [services, setServices] = useState<ServiceOption[]>([])
-  const [service, setService] = useState<ServiceOption | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(false)
-
-  useEffect(() => {
-    let cancelled = false
-    async function loadCatalog() {
-      try {
-        const res = await fetch("/api/services")
-        if (!res.ok) throw new Error("failed to load services")
-        const allServices: ServiceOption[] = await res.json()
-        if (cancelled) return
-
-        setServices(allServices)
-
-        if (serviceId) {
-          const found = allServices.find((s) => s.id === serviceId)
-          if (found) {
-            setService(found)
-            setLoading(false)
-            return
-          }
-          // Fallback : tenter de récupérer la prestation directement par son ID
-          const singleRes = await fetch(`/api/services/${serviceId}`)
-          if (singleRes.ok) {
-            const singleData: ServiceOption = await singleRes.json()
-            if (!cancelled) {
-              setService(singleData)
-              setLoading(false)
-            }
-            return
-          }
-        } else if (allServices.length > 0) {
-          // Si aucun serviceId n'est passé dans l'URL, présélectionner la 1ère prestation active de la DB
-          setService(allServices[0])
-          setLoading(false)
-          return
-        }
-
-        if (!cancelled) {
-          setError(true)
-          setLoading(false)
-        }
-      } catch {
-        if (!cancelled) {
-          setError(true)
-          setLoading(false)
-        }
-      }
-    }
-
-    loadCatalog()
-    return () => {
-      cancelled = true
-    }
-  }, [serviceId])
-
-  if (loading) return <div className="text-center py-20 text-gray-400">Chargement...</div>
-  if (error || !service) {
-    return (
-      <div className="text-center py-20">
-        <h2 className="text-2xl font-serif text-gray-900 mb-4">Aucune prestation disponible</h2>
-        <p className="text-gray-500 font-light mb-8">Veuillez d&apos;abord choisir un bouquet dans notre carte.</p>
-        <Link
-          href="/prestations"
-          className="inline-flex items-center gap-2 bg-pink-500 text-white rounded-full px-8 py-3 hover:bg-pink-600 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" /> Voir la carte
-        </Link>
-      </div>
-    )
-  }
-
-  return (
-    <OrderForm
-      prestation={service.name}
-      prix={service.price}
-      image={service.imageUrl || ""}
-      services={services}
-    />
-  )
+export const metadata: Metadata = {
+  title: "Commander votre bouquet — Cupcakes Nancy",
+  description:
+    "Composez et réservez votre bouquet ou écrin de cupcakes floraux faits main à Nancy (54). Choix du format, des parfums et de la date en 3 étapes.",
+  alternates: {
+    canonical: "/commander",
+  },
 }
 
-export default function CommanderPage() {
+export const dynamic = "force-dynamic"
+
+const UPSELL_SELECT = {
+  id: true,
+  name: true,
+  description: true,
+  price: true,
+  imageUrl: true,
+  badge: true,
+  active: true,
+} as const
+
+async function loadInitialServices(): Promise<ServiceOption[]> {
+  try {
+    const services = await prisma.service.findMany({
+      where: { active: true },
+      orderBy: { order: "asc" },
+      include: {
+        upsellService: {
+          select: UPSELL_SELECT,
+        },
+      },
+    })
+
+    return services.map((s) => ({
+      id: s.id,
+      name: s.name,
+      description: s.description,
+      price: s.price,
+      imageUrl: s.imageUrl,
+      badge: s.badge,
+      active: s.active,
+      upsellServiceId: s.upsellServiceId,
+      upsellTagline: s.upsellTagline,
+      upsellService:
+        s.upsellService && s.upsellService.active && s.upsellService.id !== s.id
+          ? s.upsellService
+          : null,
+    }))
+  } catch (upsellErr) {
+    console.error("[/commander] Failed to load services with upsellService, retrying base query:", upsellErr)
+    try {
+      const baseServices = await prisma.service.findMany({
+        where: { active: true },
+        orderBy: { order: "asc" },
+      })
+      return baseServices.map((s) => ({
+        id: s.id,
+        name: s.name,
+        description: s.description,
+        price: s.price,
+        imageUrl: s.imageUrl,
+        badge: s.badge,
+        active: s.active,
+        upsellServiceId: null,
+        upsellTagline: null,
+        upsellService: null,
+      }))
+    } catch (baseErr) {
+      console.error("[/commander] Failed to load base services:", baseErr)
+      return []
+    }
+  }
+}
+
+async function loadInitialAddons(): Promise<AddonOption[]> {
+  try {
+    const addonDelegate = (prisma as unknown as { addon?: typeof prisma.addon }).addon
+    if (!addonDelegate || typeof addonDelegate.findMany !== "function") {
+      console.error("[/commander] Prisma `addon` delegate unavailable — restart dev server after prisma generate.")
+      return []
+    }
+    const addons = await addonDelegate.findMany({
+      where: { isActive: true },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    })
+    return addons.map((a) => ({
+      id: a.id,
+      name: a.name,
+      description: a.description,
+      price: a.price,
+      imageUrl: a.imageUrl,
+      isActive: a.isActive,
+      sortOrder: a.sortOrder,
+    }))
+  } catch (addonErr) {
+    // Requête secondaire isolée : une erreur sur Addon ne doit jamais bloquer /commander
+    console.error("[/commander] Failed to load addons:", addonErr)
+    return []
+  }
+}
+
+export default async function CommanderPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    serviceId?: string
+    service?: string
+    id?: string
+    prestation?: string
+  }>
+}) {
+  const [resolvedParams, initialServices, initialAddons] = await Promise.all([
+    searchParams,
+    loadInitialServices(),
+    loadInitialAddons(),
+  ])
+
+  const initialQueryValue =
+    resolvedParams?.serviceId ||
+    resolvedParams?.service ||
+    resolvedParams?.id ||
+    resolvedParams?.prestation ||
+    ""
+
   return (
-    <div className="min-h-screen pt-24 bg-[#FDFBF9] relative overflow-hidden selection:bg-pink-200">
-      {/* Background decorations */}
-      <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-pink-100/40 rounded-full blur-[100px] opacity-70 -translate-y-1/4 translate-x-1/4 pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-rose-100/30 rounded-full blur-[100px] opacity-60 translate-y-1/4 -translate-x-1/4 pointer-events-none" />
+    <div className="flex flex-col bg-[#FDFBF9] selection:bg-pink-200">
+      {/* ═══════════════════════════════════════════════════════════
+          1. EN-TÊTE ÉDITORIAL CENTRÉ (PageHeader partagé)
+      ═══════════════════════════════════════════════════════════ */}
+      <PageHeader
+        breadcrumbs={[
+          { label: "Accueil", href: "/" },
+          { label: "La Carte", href: "/prestations" },
+          { label: "Commander" },
+        ]}
+        backLink={{ label: "Retour à la carte", href: "/prestations" }}
+        eyebrow="Nancy (54) · Sur commande"
+        title="Votre Commande"
+        subtitle="Composez votre bouquet ou écrin floral en 3 étapes simples : choix de la création, personnalisation des parfums et réservation de votre date."
+        reassuranceText="Devis gratuit confirmé sous 24 à 48h · Aucun paiement en ligne"
+        showBottomBorder={true}
+      />
 
-      <div className="container mx-auto px-4 max-w-2xl relative z-10 pb-32">
-        {/* Header */}
-        <div className="text-center mb-12 pt-12">
-          <Link
-            href="/prestations"
-            className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-pink-600 transition-colors mb-8"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" /> Retour à la carte
-          </Link>
-          <span className="text-pink-600 uppercase tracking-[0.4em] text-xs font-bold block mb-6">
-            Commander
-          </span>
-          <h1 className="text-4xl md:text-5xl font-serif text-gray-900 mb-4">Votre Commande</h1>
-          <div className="w-px h-16 bg-gradient-to-b from-pink-300 to-transparent mx-auto" />
-        </div>
-
-        {/* Form container */}
-        <div className="bg-white/80 backdrop-blur-md rounded-[2rem] shadow-xl border border-white/50 p-6 md:p-10">
-          <Suspense fallback={<div className="text-center py-20 text-gray-400">Chargement...</div>}>
-            <OrderContent />
+      {/* ═══════════════════════════════════════════════════════════
+          2. TUNNEL DE COMMANDE 2 COLONNES (sticky-safe : pas d'overflow-hidden)
+      ═══════════════════════════════════════════════════════════ */}
+      <section className="w-full py-7 sm:py-10 md:py-12 pb-16 md:pb-24">
+        <div className="container mx-auto max-w-7xl px-4 sm:px-6 md:px-10">
+          <Suspense fallback={<CheckoutSkeleton />}>
+            <CommanderClient
+              initialServices={initialServices}
+              initialAddons={initialAddons}
+              initialQueryValue={initialQueryValue}
+            />
           </Suspense>
         </div>
-      </div>
+      </section>
     </div>
   )
 }

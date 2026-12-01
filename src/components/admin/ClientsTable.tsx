@@ -91,19 +91,19 @@ export default function ClientsTable({ initialClients }: ClientsTableProps) {
   }
 
   const SortIcon = ({ columnKey }: { columnKey: keyof ClientData }) => {
-    if (sortKey !== columnKey) return <ChevronsUpDown className="w-3.5 h-3.5 text-gray-300 inline-block ml-1" />
-    if (sortDirection === "asc") return <ChevronUp className="w-3.5 h-3.5 text-pink-500 inline-block ml-1" />
-    return <ChevronDown className="w-3.5 h-3.5 text-pink-500 inline-block ml-1" />
+    if (sortKey !== columnKey) return <ChevronsUpDown className="w-3.5 h-3.5 text-stone-300 inline-block ml-1" />
+    if (sortDirection === "asc") return <ChevronUp className="w-3.5 h-3.5 text-pink-600 inline-block ml-1" />
+    return <ChevronDown className="w-3.5 h-3.5 text-pink-600 inline-block ml-1" />
   }
 
   return (
-    <div className="bg-white rounded-3xl p-5 shadow-[0_2px_20px_-4px_rgba(0,0,0,0.05)] border border-stone-100 overflow-hidden">
+    <div className="bg-white rounded-2xl shadow-[0_1px_3px_rgba(24,16,20,0.03),0_8px_24px_-12px_rgba(24,16,20,0.05)] border border-[#EFE4E6] overflow-hidden">
       
       {/* Barre de recherche + Export CSV */}
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-4 sm:p-5 border-b border-[#F3ECEE] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex-1 max-w-md relative">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Search className="h-4 w-4 text-gray-400" />
+          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+            <Search className="h-4 w-4 text-stone-400" />
           </div>
           <input
             type="text"
@@ -113,68 +113,70 @@ export default function ClientsTable({ initialClients }: ClientsTableProps) {
               setSearchQuery(e.target.value)
               setCurrentPage(1)
             }}
-            className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl leading-5 bg-stone-50 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-pink-500 focus:border-pink-500 sm:text-sm transition-colors"
+            className="block w-full pl-10 pr-3 py-2.5 border border-[#EAE0E2] rounded-xl leading-5 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-pink-100 focus:border-pink-400 text-sm transition-all"
           />
         </div>
         {sortedClients.length > 0 && (
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-stone-50 hover:bg-stone-100 text-gray-700 font-semibold text-xs border border-stone-200 transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#FDF7F6] text-stone-700 font-medium text-xs border border-[#EAE0E2] shadow-[0_1px_2px_rgba(24,16,20,0.03)] transition-colors tabular-nums"
           >
-            <Download className="w-4 h-4 text-pink-500" />
+            <Download className="w-3.5 h-3.5 text-pink-600" />
             Exporter CSV ({sortedClients.length})
           </button>
         )}
       </div>
 
       {sortedClients.length === 0 ? (
-        <div className="text-center py-12">
-          <p className="text-gray-500">Aucun client trouvé.</p>
+        <div className="p-6">
+          <div className="text-center py-10 rounded-xl bg-[#FDF7F6]/70 border border-[#F2E7E9]">
+            <p className="text-stone-500 text-sm">Aucun client trouvé.</p>
+          </div>
         </div>
       ) : (
         <>
           {/* Vue Mobile (Cartes) */}
-          <div className="md:hidden flex flex-col gap-3">
+          <div className="md:hidden divide-y divide-[#F3ECEE]">
             {paginatedClients.map((client) => {
               const isVip = initialClients.findIndex(c => c.email === client.email) < 3 && client.totalSpent > 0;
               
               return (
-                <div key={client.email} className="bg-white rounded-2xl p-4 border border-stone-100 shadow-[0_1px_3px_rgba(0,0,0,0.02)] relative">
+                <div key={client.email} className="p-4 hover:bg-[#FDF9FA] transition-colors">
                   <div className="flex justify-between items-start mb-2">
-                    <div className="font-bold text-gray-900 flex items-center gap-2">
+                    <div className="font-semibold text-sm text-stone-900 flex items-center gap-2">
                       {client.name}
                       {isVip && (
-                        <span className="bg-yellow-100 text-yellow-700 text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-widest">VIP</span>
+                        <span className="bg-amber-50 border border-amber-200/70 text-amber-800 text-[10px] px-2 py-0.5 rounded-full font-semibold uppercase tracking-wider">VIP</span>
                       )}
                     </div>
                     <Link
                       href={`/admin/clients/${encodeURIComponent(client.email)}`}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-pink-600 bg-pink-50 px-3 py-1.5 rounded-lg"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-pink-700 bg-[#FDF2F5] px-2.5 py-1 rounded-lg"
                     >
                       Voir <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
                   
-                  <div className="flex flex-col gap-1 mb-3 text-sm text-gray-600">
+                  <div className="flex flex-col gap-1 mb-3 text-xs text-stone-600">
                     <div className="flex items-center gap-2">
-                      <Mail className="w-3.5 h-3.5 text-gray-400" />
+                      <Mail className="w-3.5 h-3.5 text-stone-400" />
                       <a href={`mailto:${client.email}`} className="truncate">{client.email}</a>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Phone className="w-3.5 h-3.5 text-gray-400" />
+                    <div className="flex items-center gap-2 tabular-nums">
+                      <Phone className="w-3.5 h-3.5 text-stone-400" />
                       <a href={`tel:${client.phone}`}>{client.phone}</a>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 border-t border-stone-50 pt-3">
+                  <div className="grid grid-cols-2 gap-2 border-t border-[#F6EFF1] pt-3">
                     <div>
-                      <div className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Commandes</div>
-                      <div className="font-semibold text-gray-900 mt-0.5">{client.orderCount}</div>
+                      <div className="text-[10px] uppercase tracking-[0.08em] text-stone-400 font-semibold">Commandes</div>
+                      <div className="font-semibold text-stone-900 mt-0.5 tabular-nums">{client.orderCount}</div>
                     </div>
                     <div className="text-right">
-                      <div className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Total Dépensé</div>
-                      <div className="font-black text-emerald-600 mt-0.5">{client.totalSpent.toFixed(2).replace('.00', '')} €</div>
+                      <div className="text-[10px] uppercase tracking-[0.08em] text-stone-400 font-semibold">Total dépensé</div>
+                      <div className="font-semibold text-emerald-700 mt-0.5 tabular-nums">{client.totalSpent.toFixed(2).replace('.00', '')} €</div>
                     </div>
                   </div>
                 </div>
@@ -183,66 +185,66 @@ export default function ClientsTable({ initialClients }: ClientsTableProps) {
           </div>
 
           {/* Vue Desktop (Tableau) */}
-          <div className="hidden md:block overflow-x-auto -mx-5 px-5">
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-stone-100 text-left text-gray-400 text-xs uppercase tracking-wider">
-                  <th className="pb-4 pr-4 font-semibold cursor-pointer hover:text-gray-700 select-none" onClick={() => handleSort("name")}>
+                <tr className="bg-[#FAF7F6] border-b border-[#EFE4E6] text-left text-stone-500 text-[11px] font-semibold uppercase tracking-[0.08em]">
+                  <th className="py-3.5 pl-6 pr-4 cursor-pointer hover:text-stone-800 select-none" onClick={() => handleSort("name")}>
                     Client <SortIcon columnKey="name" />
                   </th>
-                  <th className="pb-4 pr-4 font-semibold">Contact</th>
-                  <th className="pb-4 pr-4 font-semibold text-center cursor-pointer hover:text-gray-700 select-none" onClick={() => handleSort("orderCount")}>
+                  <th className="py-3.5 px-4">Contact</th>
+                  <th className="py-3.5 px-4 text-center cursor-pointer hover:text-stone-800 select-none" onClick={() => handleSort("orderCount")}>
                     Commandes <SortIcon columnKey="orderCount" />
                   </th>
-                  <th className="pb-4 pr-4 font-semibold text-right cursor-pointer hover:text-gray-700 select-none" onClick={() => handleSort("totalSpent")}>
-                    Total Dépensé <SortIcon columnKey="totalSpent" />
+                  <th className="py-3.5 px-4 text-right cursor-pointer hover:text-stone-800 select-none" onClick={() => handleSort("totalSpent")}>
+                    Total dépensé <SortIcon columnKey="totalSpent" />
                   </th>
-                  <th className="pb-4 font-semibold text-right cursor-pointer hover:text-gray-700 select-none" onClick={() => handleSort("lastOrderDate")}>
-                    Dernière Commande <SortIcon columnKey="lastOrderDate" />
+                  <th className="py-3.5 px-4 text-right cursor-pointer hover:text-stone-800 select-none" onClick={() => handleSort("lastOrderDate")}>
+                    Dernière commande <SortIcon columnKey="lastOrderDate" />
                   </th>
-                  <th className="pb-4 font-semibold text-right">Fiche</th>
+                  <th className="py-3.5 pl-4 pr-6 text-right">Fiche</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-50">
+              <tbody className="divide-y divide-[#F3ECEE]">
                 {paginatedClients.map((client) => {
                   const isVip = initialClients.findIndex(c => c.email === client.email) < 3 && client.totalSpent > 0;
 
                   return (
-                    <tr key={client.email} className="hover:bg-stone-50 transition-colors group">
-                      <td className="py-4 pr-4">
-                        <div className="font-bold text-gray-900 flex items-center gap-2">
+                    <tr key={client.email} className="hover:bg-[#FDF9FA] transition-colors group">
+                      <td className="py-3.5 pl-6 pr-4">
+                        <div className="font-medium text-stone-900 flex items-center gap-2">
                           {client.name}
                           {isVip && (
-                            <span className="bg-yellow-100 text-yellow-700 text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-widest" title="Fait partie de vos 3 meilleurs clients en chiffre d'affaires">VIP</span>
+                            <span className="bg-amber-50 border border-amber-200/70 text-amber-800 text-[10px] px-2 py-0.5 rounded-full font-semibold uppercase tracking-wider" title="Fait partie de vos 3 meilleurs clients en chiffre d'affaires">VIP</span>
                           )}
                         </div>
-                        <div className="text-gray-400 text-xs mt-0.5 truncate max-w-[200px]">{client.email}</div>
+                        <div className="text-stone-400 text-xs mt-0.5 truncate max-w-[200px]">{client.email}</div>
                       </td>
-                      <td className="py-4 pr-4 text-gray-600">
+                      <td className="py-3.5 px-4 text-stone-600">
                         <div className="flex items-center gap-1.5 text-xs">
-                          <Mail className="w-3.5 h-3.5 text-gray-400" />
+                          <Mail className="w-3.5 h-3.5 text-stone-400" />
                           <a href={`mailto:${client.email}`} className="hover:text-pink-600 transition-colors">{client.email}</a>
                         </div>
-                        <div className="flex items-center gap-1.5 text-xs mt-1">
-                          <Phone className="w-3.5 h-3.5 text-gray-400" />
+                        <div className="flex items-center gap-1.5 text-xs mt-1 tabular-nums">
+                          <Phone className="w-3.5 h-3.5 text-stone-400" />
                           <a href={`tel:${client.phone}`} className="hover:text-pink-600 transition-colors">{client.phone}</a>
                         </div>
                       </td>
-                      <td className="py-4 pr-4 text-center">
-                        <span className="inline-flex items-center justify-center bg-blue-50 text-blue-700 font-bold px-3 py-1 rounded-full text-xs">
+                      <td className="py-3.5 px-4 text-center">
+                        <span className="inline-flex items-center justify-center bg-sky-50 border border-sky-200/60 text-sky-800 font-semibold px-2.5 py-0.5 rounded-full text-xs tabular-nums">
                           {client.orderCount}
                         </span>
                       </td>
-                      <td className="py-4 pr-4 text-right">
-                        <span className="font-black text-emerald-600 text-base">{client.totalSpent.toFixed(2).replace('.00', '')} €</span>
+                      <td className="py-3.5 px-4 text-right">
+                        <span className="font-semibold text-emerald-700 text-sm tabular-nums">{client.totalSpent.toFixed(2).replace('.00', '')} €</span>
                       </td>
-                      <td className="py-4 text-right text-gray-500 text-xs">
+                      <td className="py-3.5 px-4 text-right text-stone-500 text-xs tabular-nums">
                         {new Date(client.lastOrderDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
                       </td>
-                      <td className="py-4 text-right pl-4">
+                      <td className="py-3.5 pl-4 pr-6 text-right">
                         <Link
                           href={`/admin/clients/${encodeURIComponent(client.email)}`}
-                          className="inline-flex items-center justify-center p-2 text-gray-400 hover:text-pink-600 hover:bg-pink-50 rounded-lg transition-colors"
+                          className="inline-flex items-center justify-center w-8 h-8 text-stone-400 hover:text-pink-600 hover:bg-[#FDF2F5] rounded-lg transition-colors"
                           title="Voir la fiche client"
                         >
                           <ArrowRight className="w-4 h-4" />
@@ -257,22 +259,22 @@ export default function ClientsTable({ initialClients }: ClientsTableProps) {
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
-            <div className="flex flex-col sm:flex-row items-center justify-between border-t border-stone-100 pt-5 mt-4 gap-4">
-              <p className="text-sm text-gray-500 text-center sm:text-left">
-                Affichage de <span className="font-medium">{(currentPage - 1) * ITEMS_PER_PAGE + 1}</span> à <span className="font-medium">{Math.min(currentPage * ITEMS_PER_PAGE, sortedClients.length)}</span> sur <span className="font-medium">{sortedClients.length}</span>
+            <div className="flex flex-col sm:flex-row items-center justify-between border-t border-[#F3ECEE] px-5 sm:px-6 py-4 gap-4">
+              <p className="text-xs text-stone-500 text-center sm:text-left tabular-nums">
+                Affichage de <span className="font-semibold text-stone-800">{(currentPage - 1) * ITEMS_PER_PAGE + 1}</span> à <span className="font-semibold text-stone-800">{Math.min(currentPage * ITEMS_PER_PAGE, sortedClients.length)}</span> sur <span className="font-semibold text-stone-800">{sortedClients.length}</span>
               </p>
               <div className="flex gap-2">
                 <button 
                   onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                   disabled={currentPage === 1}
-                  className="p-2 rounded-lg border border-gray-200 text-gray-500 hover:bg-stone-50 disabled:opacity-50 disabled:hover:bg-transparent transition-colors"
+                  className="p-2 rounded-xl border border-[#EAE0E2] text-stone-600 hover:bg-[#FDF7F6] disabled:opacity-40 disabled:hover:bg-transparent transition-colors"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
                 <button 
                   onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                   disabled={currentPage === totalPages}
-                  className="p-2 rounded-lg border border-gray-200 text-gray-500 hover:bg-stone-50 disabled:opacity-50 disabled:hover:bg-transparent transition-colors"
+                  className="p-2 rounded-xl border border-[#EAE0E2] text-stone-600 hover:bg-[#FDF7F6] disabled:opacity-40 disabled:hover:bg-transparent transition-colors"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>

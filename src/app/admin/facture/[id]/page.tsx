@@ -25,7 +25,14 @@ export default async function InvoicePage({
 }) {
   const { id } = await params
   const [booking, settings] = await Promise.all([
-    prisma.booking.findUnique({ where: { id } }),
+    prisma.booking.findUnique({
+      where: { id },
+      include: {
+        addons: {
+          orderBy: { createdAt: "asc" },
+        },
+      },
+    }),
     prisma.setting.findMany(),
   ])
 
@@ -47,14 +54,19 @@ export default async function InvoicePage({
   } catch {}
 
   const mainTotal = booking.prestationPrice * booking.quantity
+  const addonsTotal = booking.addons.reduce(
+    (acc, a) => acc + (Number(a.price) || 0) * (Number(a.quantity) || 1),
+    0
+  )
   const supplementsTotal = supplements.reduce((acc, s) => acc + (Number(s.price) || 0), 0)
-  const rawSubtotal = mainTotal + supplementsTotal
+  const rawSubtotal = mainTotal + addonsTotal + supplementsTotal
   const discountAmount = booking.discountAmount || 0
 
   const finalTotal = calculateBookingTotal({
     prestationPrice: booking.prestationPrice,
     quantity: booking.quantity,
     supplements: booking.supplements,
+    addons: booking.addons,
     discountAmount: booking.discountAmount,
   })
 
@@ -145,6 +157,21 @@ export default async function InvoicePage({
               <td className="py-4 text-right text-gray-700">{booking.prestationPrice.toFixed(2)} €</td>
               <td className="py-4 text-right font-bold text-gray-900">{mainTotal.toFixed(2)} €</td>
             </tr>
+
+            {/* Options & Extras commandés (snapshot immuable) */}
+            {booking.addons.map((addon) => (
+              <tr key={addon.id}>
+                <td className="py-4">
+                  <p className="font-medium text-gray-800">{addon.name}</p>
+                  <p className="text-xs text-gray-400">Option / Extra</p>
+                </td>
+                <td className="py-4 text-center font-medium text-gray-700">{addon.quantity}</td>
+                <td className="py-4 text-right text-gray-700">{Number(addon.price).toFixed(2)} €</td>
+                <td className="py-4 text-right font-bold text-gray-900">
+                  {(Number(addon.price) * Number(addon.quantity)).toFixed(2)} €
+                </td>
+              </tr>
+            ))}
 
             {/* Supplements */}
             {supplements.map((sup, idx) => (

@@ -1,10 +1,11 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 
 const REVIEWS = [
   {
-    name: "Sophie & Mickaël",
+    name: "Sophie et Mickaël",
     event: "Mariage",
     text: "Un immense merci pour ce magnifique bouquet de cupcakes fleuris réalisé pour notre mariage ! Les invités ont adoré la beauté de la présentation et les parfums. Un vrai coup de cœur gourmand qui a fait son effet tout au long de la soirée. Nous recommandons à 100% sans hésitation.",
   },
@@ -19,7 +20,7 @@ const REVIEWS = [
     text: "J'ai offert le bouquet pétale à ma maman pour la fête des mères, elle a pleuré de joie ! C'est d'un réalisme époustouflant, les fleurs en crème au beurre sont de véritables œuvres d'art. Et le goût Mangue Passion... un délice absolu !",
   },
   {
-    name: "Amélie & Thomas",
+    name: "Amélie et Thomas",
     event: "Baptême",
     text: "Nous avions commandé le bouquet Harmonie (24 cupcakes) pour le baptême de notre fille avec des teintes pastel sur-mesure. Le résultat était au-delà de nos espérances. Non seulement c'est somptueux, mais la génoise est ultra moelleuse. Merci infiniment !",
   },
@@ -32,8 +33,11 @@ const REVIEWS = [
 
 export default function TestimonialSlider() {
   const scrollRef = useRef<HTMLDivElement>(null)
+  const dragState = useRef({ active: false, startX: 0, startScrollLeft: 0 })
+
   const [isHovered, setIsHovered] = useState(false)
   const [isFocused, setIsFocused] = useState(false)
+  const [isDragging, setIsDragging] = useState(false)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
 
@@ -51,7 +55,7 @@ export default function TestimonialSlider() {
   }, [])
 
   useEffect(() => {
-    if (isHovered || isFocused || prefersReducedMotion) return
+    if (isHovered || isFocused || isDragging || prefersReducedMotion) return
 
     const interval = setInterval(() => {
       if (scrollRef.current) {
@@ -59,14 +63,14 @@ export default function TestimonialSlider() {
         if (scrollLeft + clientWidth >= scrollWidth - 20) {
           scrollRef.current.scrollTo({ left: 0, behavior: "smooth" })
         } else {
-          const scrollAmount = clientWidth > 768 ? 450 + 24 : clientWidth * 0.85 + 24
+          const scrollAmount = clientWidth > 768 ? 430 + 24 : clientWidth * 0.85 + 24
           scrollRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" })
         }
       }
     }, 3500)
 
     return () => clearInterval(interval)
-  }, [isHovered, isFocused, prefersReducedMotion])
+  }, [isHovered, isFocused, isDragging, prefersReducedMotion])
 
   const handleScroll = () => {
     if (!scrollRef.current) return
@@ -76,6 +80,52 @@ export default function TestimonialSlider() {
 
     const index = Math.round((scrollLeft / maxScrollLeft) * (REVIEWS.length - 1))
     setActiveIndex(Math.min(Math.max(index, 0), REVIEWS.length - 1))
+  }
+
+  const scrollByDirection = (direction: "prev" | "next") => {
+    if (!scrollRef.current) return
+    const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current
+    const behavior = prefersReducedMotion ? "auto" : "smooth"
+    const step = clientWidth > 768 ? 454 : clientWidth * 0.85 + 24
+
+    if (direction === "next") {
+      if (scrollLeft + clientWidth >= scrollWidth - 20) {
+        scrollRef.current.scrollTo({ left: 0, behavior })
+      } else {
+        scrollRef.current.scrollBy({ left: step, behavior })
+      }
+    } else {
+      if (scrollLeft <= 20) {
+        scrollRef.current.scrollTo({ left: scrollWidth, behavior })
+      } else {
+        scrollRef.current.scrollBy({ left: -step, behavior })
+      }
+    }
+  }
+
+  // Clic-glisser à la souris pour faire défiler sur PC
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!scrollRef.current) return
+    dragState.current = {
+      active: true,
+      startX: e.pageX - scrollRef.current.offsetLeft,
+      startScrollLeft: scrollRef.current.scrollLeft,
+    }
+    setIsDragging(true)
+  }
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!dragState.current.active || !scrollRef.current) return
+    e.preventDefault()
+    const x = e.pageX - scrollRef.current.offsetLeft
+    const walk = (x - dragState.current.startX) * 1.4
+    scrollRef.current.scrollLeft = dragState.current.startScrollLeft - walk
+  }
+
+  const stopDragging = () => {
+    if (!dragState.current.active) return
+    dragState.current.active = false
+    setIsDragging(false)
   }
 
   return (
@@ -88,12 +138,20 @@ export default function TestimonialSlider() {
       onBlurCapture={() => setIsFocused(false)}
     >
       <div
-        className="flex overflow-x-auto snap-x snap-mandatory gap-6 pb-8 pt-4 px-4 md:px-12 lg:px-32 [&::-webkit-scrollbar]:hidden w-full"
+        className={`flex overflow-x-auto gap-6 pb-8 pt-4 px-4 md:px-12 lg:px-24 [&::-webkit-scrollbar]:hidden w-full ${
+          isDragging ? "cursor-grabbing select-none" : "snap-x snap-mandatory cursor-grab"
+        }`}
         style={{ scrollbarWidth: "none" }}
         ref={scrollRef}
         onScroll={handleScroll}
         onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
+        onMouseLeave={() => {
+          setIsHovered(false)
+          stopDragging()
+        }}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={stopDragging}
         onTouchStart={() => setIsHovered(true)}
         onTouchEnd={() => {
           setTimeout(() => setIsHovered(false), 2000)
@@ -104,18 +162,11 @@ export default function TestimonialSlider() {
             key={i}
             tabIndex={0}
             aria-label={`Témoignage ${i + 1} sur ${REVIEWS.length} : ${t.name}`}
-            className="w-[85vw] sm:w-[400px] md:w-[450px] shrink-0 snap-center bg-white border border-stone-100 shadow-sm hover:shadow-xl transition-shadow duration-500 p-8 md:p-10 rounded-2xl relative flex flex-col justify-between cursor-pointer"
+            className="group w-[85vw] sm:w-[390px] md:w-[430px] shrink-0 snap-center overflow-hidden rounded-[1.75rem] bg-gradient-to-b from-white via-white to-pink-50/30 border border-pink-100/80 shadow-[0_6px_28px_-14px_rgba(28,25,23,0.08)] hover:border-pink-200 hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-16px_rgba(219,39,119,0.14)] transition-all duration-500 p-7 sm:p-9 relative flex flex-col justify-between text-left"
           >
-            {/* Icône Quote en filigrane */}
-            <div
-              aria-hidden="true"
-              className="absolute top-6 right-8 text-8xl font-serif text-pink-50/50 leading-none pointer-events-none select-none"
-            >
-              &ldquo;
-            </div>
-
-            <div className="relative z-10 flex-1">
-              <div className="flex gap-1.5 mb-6" aria-label="Note : 5 étoiles sur 5">
+            {/* En-tête : étoiles + guillemet en filigrane alignés sans chevauchement */}
+            <div className="flex items-start justify-between mb-5">
+              <div className="flex gap-1.5 pt-1" aria-label="Note : 5 étoiles sur 5">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <svg
                     key={star}
@@ -128,47 +179,80 @@ export default function TestimonialSlider() {
                   </svg>
                 ))}
               </div>
-              <p className="text-gray-700 font-light leading-relaxed mb-8 italic">&ldquo;{t.text}&rdquo;</p>
+              <span
+                aria-hidden="true"
+                className="font-serif italic text-5xl leading-none text-pink-100/90 group-hover:text-pink-200 transition-colors duration-500 select-none pointer-events-none"
+              >
+                &ldquo;
+              </span>
             </div>
 
-            <div className="relative z-10 flex flex-col border-t border-stone-100 pt-6">
-              <p className="font-serif text-lg text-gray-900">{t.name}</p>
-              <p className="text-pink-600 text-sm font-medium mt-1">{t.event}</p>
+            <div className="relative z-10 flex-1">
+              <p className="text-stone-600 text-sm sm:text-[15px] font-light leading-relaxed mb-7 italic">
+                &laquo; {t.text} &raquo;
+              </p>
+            </div>
+
+            <div className="relative z-10 flex items-center justify-between gap-3 border-t border-pink-100/70 pt-5">
+              <p className="font-serif text-lg text-stone-900">{t.name}</p>
+              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-pink-700 bg-pink-50 border border-pink-100 px-3 py-1 rounded-full whitespace-nowrap">
+                {t.event}
+              </span>
             </div>
           </div>
         ))}
       </div>
 
-      {/* Indicateur de scroll interactif (zone de clic agrandie >= 32x32px pour WCAG 2.5.8) */}
-      <div className="flex justify-center items-center gap-1 mt-4 mb-2" role="group" aria-label="Navigation des témoignages">
-        {REVIEWS.map((_, i) => {
-          const isCurrent = i === activeIndex
-          return (
-            <button
-              key={i}
-              type="button"
-              onClick={() => {
-                if (!scrollRef.current) return
-                const { scrollWidth, clientWidth } = scrollRef.current
-                const maxScrollLeft = scrollWidth - clientWidth
-                const targetScroll = (i / (REVIEWS.length - 1)) * maxScrollLeft
-                scrollRef.current.scrollTo({
-                  left: targetScroll,
-                  behavior: prefersReducedMotion ? "auto" : "smooth",
-                })
-              }}
-              className="w-8 h-8 flex items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-pink-600"
-              aria-label={`Aller au témoignage ${i + 1}`}
-              aria-current={isCurrent ? "true" : undefined}
-            >
-              <span
-                className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
-                  isCurrent ? "bg-pink-600 scale-125" : "bg-stone-300 hover:bg-stone-400"
-                }`}
-              />
-            </button>
-          )
-        })}
+      {/* Contrôles de navigation (flèches PC/mobile + puces) */}
+      <div className="flex items-center justify-center gap-4 mt-4 mb-2">
+        <button
+          type="button"
+          onClick={() => scrollByDirection("prev")}
+          aria-label="Témoignage précédent"
+          className="w-10 h-10 rounded-full bg-white border border-pink-100 text-stone-700 hover:bg-pink-600 hover:border-pink-600 hover:text-white shadow-sm transition-all duration-300 flex items-center justify-center"
+        >
+          <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+        </button>
+
+        <div className="flex justify-center items-center gap-1" role="group" aria-label="Navigation des témoignages">
+          {REVIEWS.map((_, i) => {
+            const isCurrent = i === activeIndex
+            return (
+              <button
+                key={i}
+                type="button"
+                onClick={() => {
+                  if (!scrollRef.current) return
+                  const { scrollWidth, clientWidth } = scrollRef.current
+                  const maxScrollLeft = scrollWidth - clientWidth
+                  const targetScroll = (i / (REVIEWS.length - 1)) * maxScrollLeft
+                  scrollRef.current.scrollTo({
+                    left: targetScroll,
+                    behavior: prefersReducedMotion ? "auto" : "smooth",
+                  })
+                }}
+                className="h-8 min-w-8 px-1.5 flex items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-pink-600"
+                aria-label={`Aller au témoignage ${i + 1}`}
+                aria-current={isCurrent ? "true" : undefined}
+              >
+                <span
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    isCurrent ? "w-6 bg-pink-600" : "w-2 bg-pink-200 hover:bg-pink-300"
+                  }`}
+                />
+              </button>
+            )
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => scrollByDirection("next")}
+          aria-label="Témoignage suivant"
+          className="w-10 h-10 rounded-full bg-white border border-pink-100 text-stone-700 hover:bg-pink-600 hover:border-pink-600 hover:text-white shadow-sm transition-all duration-300 flex items-center justify-center"
+        >
+          <ChevronRight className="w-5 h-5" aria-hidden="true" />
+        </button>
       </div>
     </div>
   )

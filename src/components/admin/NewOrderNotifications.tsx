@@ -163,8 +163,11 @@ export function NotificationToggle({
 
   if (permission === "granted") {
     return (
-      <span title="Notifications activées" className="ml-auto text-pink-500">
-        <BellRing className="h-5 w-5" />
+      <span
+        title="Notifications activées"
+        className="ml-auto w-8 h-8 rounded-lg bg-[#FDF2F5] text-pink-600 flex items-center justify-center shrink-0"
+      >
+        <BellRing className="h-4 w-4" />
       </span>
     )
   }
@@ -179,9 +182,9 @@ export function NotificationToggle({
           ? "Notifications bloquées : autorisez-les dans les réglages du navigateur"
           : "Activer les notifications de nouvelles commandes"
       }
-      className="ml-auto p-1.5 rounded-lg text-gray-400 hover:text-pink-600 hover:bg-pink-50 disabled:opacity-40 disabled:hover:bg-transparent transition-colors"
+      className="ml-auto w-8 h-8 rounded-lg text-stone-400 hover:text-pink-600 hover:bg-[#FDF2F5] disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center transition-colors shrink-0"
     >
-      <Bell className="h-5 w-5" />
+      <Bell className="h-4 w-4" />
     </button>
   )
 }
@@ -195,21 +198,21 @@ export function NewOrderToasts({ toasts, onDismiss }: { toasts: Toast[]; onDismi
       {toasts.map((t) => (
         <div
           key={t.toastId}
-          className="bg-white border border-pink-200 shadow-xl rounded-2xl p-4 flex gap-3 animate-in slide-in-from-right-8 fade-in duration-300"
+          className="bg-white border border-[#EFE4E6] shadow-[0_12px_32px_-8px_rgba(24,16,20,0.12)] rounded-2xl p-4 flex gap-3 animate-in slide-in-from-right-8 fade-in duration-300"
         >
-          <div className="h-10 w-10 shrink-0 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center">
-            <ShoppingBag className="h-5 w-5" />
+          <div className="h-10 w-10 shrink-0 rounded-xl bg-[#FDF2F5] text-pink-600 flex items-center justify-center">
+            <ShoppingBag className="h-4 w-4" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-semibold text-gray-900">🌸 Nouvelle commande !</p>
-            <p className="text-sm text-gray-600 truncate">
+            <p className="font-semibold text-sm text-stone-900">Nouvelle commande</p>
+            <p className="text-xs text-stone-500 truncate mt-0.5">
               {t.customerName} — {t.prestationName}
-              {t.quantity > 1 ? ` (x${t.quantity})` : ""}
+              {t.quantity > 1 ? ` (×${t.quantity})` : ""}
             </p>
             <Link
               href={`/admin/commandes/${t.id}`}
               onClick={() => onDismiss(t.toastId)}
-              className="inline-block mt-2 text-sm font-medium text-pink-600 hover:text-pink-700"
+              className="inline-block mt-2 text-xs font-semibold text-pink-600 hover:text-pink-700"
             >
               Voir la commande →
             </Link>
@@ -218,7 +221,7 @@ export function NewOrderToasts({ toasts, onDismiss }: { toasts: Toast[]; onDismi
             type="button"
             onClick={() => onDismiss(t.toastId)}
             aria-label="Fermer la notification"
-            className="self-start p-1 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+            className="self-start p-1 rounded-lg text-stone-400 hover:text-stone-600 hover:bg-stone-100 transition-colors"
           >
             <X className="h-4 w-4" />
           </button>

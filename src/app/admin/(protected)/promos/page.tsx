@@ -22,10 +22,14 @@ export default async function PromosPage() {
   }))
 
   return (
-    <div className="space-y-8 max-w-5xl mx-auto pb-12">
+    <div className="space-y-6 max-w-5xl mx-auto pb-12">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Codes Promo</h1>
-        <p className="text-gray-500 text-sm mt-1">Créez et gérez vos réductions (date d&apos;expiration, nombre max d&apos;utilisations, activation en 1 clic).</p>
+        <h1 className="font-serif text-2xl sm:text-[1.75rem] font-semibold text-stone-900 tracking-tight">
+          Codes promo
+        </h1>
+        <p className="text-stone-500 text-sm mt-1">
+          Créez et gérez vos réductions (date d&apos;expiration, nombre max d&apos;utilisations, activation en 1 clic).
+        </p>
       </div>
 
       <PromoManager initialPromos={serializedPromos} />

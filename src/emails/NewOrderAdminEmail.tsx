@@ -1,5 +1,11 @@
 import * as React from "react";
 
+interface OrderEmailAddon {
+  name: string;
+  price: number;
+  quantity?: number;
+}
+
 interface NewOrderAdminEmailProps {
   customerName: string;
   customerEmail: string;
@@ -7,6 +13,7 @@ interface NewOrderAdminEmailProps {
   prestationName: string;
   prestationPrice: number;
   quantity: number;
+  addons?: OrderEmailAddon[];
   total: number;
   eventDate: string;
   eventType?: string;
@@ -24,6 +31,7 @@ export function NewOrderAdminEmail({
   prestationName,
   prestationPrice,
   quantity,
+  addons = [],
   total,
   eventDate,
   eventType,
@@ -42,9 +50,21 @@ export function NewOrderAdminEmail({
       <h2 style={{ color: "#ec4899", marginTop: "24px" }}>Prestation</h2>
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
         <tbody>
-          <tr><td style={{ padding: "8px 0", color: "#666" }}>Bouquet</td><td style={{ fontWeight: "bold" }}>{prestationName}</td></tr>
+          <tr><td style={{ padding: "8px 0", color: "#666" }}>Création</td><td style={{ fontWeight: "bold" }}>{prestationName}</td></tr>
           <tr><td style={{ padding: "8px 0", color: "#666" }}>Prix unitaire</td><td>{prestationPrice} €</td></tr>
           <tr><td style={{ padding: "8px 0", color: "#666" }}>Quantité</td><td>{quantity}</td></tr>
+          {addons.length > 0 && (
+            <tr>
+              <td style={{ padding: "8px 0", color: "#666", verticalAlign: "top" }}>Options et extras</td>
+              <td style={{ padding: "8px 0" }}>
+                {addons.map((addon, idx) => (
+                  <div key={idx} style={{ marginBottom: "4px" }}>
+                    {addon.name} <strong>(+{addon.price} €)</strong>
+                  </div>
+                ))}
+              </td>
+            </tr>
+          )}
           <tr><td style={{ padding: "8px 0", color: "#666", fontWeight: "bold" }}>Total</td><td style={{ fontWeight: "bold", color: "#ec4899" }}>{total} €</td></tr>
         </tbody>
       </table>
@@ -82,4 +102,3 @@ export function NewOrderAdminEmail({
     </div>
   );
 }
-

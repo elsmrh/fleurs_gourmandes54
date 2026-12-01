@@ -99,37 +99,45 @@ export default function OrderFilters({
   const isUpcoming = currentDateStart === todayYMD && !currentDateEnd
 
   return (
-    <div className="bg-white rounded-2xl border border-stone-100 p-4 shadow-sm relative">
+    <div className="bg-white rounded-2xl border border-[#EFE4E6] p-4 shadow-[0_1px_3px_rgba(24,16,20,0.03),0_8px_24px_-12px_rgba(24,16,20,0.05)] relative">
       {isPending && (
-        <div className="absolute -top-2 -right-2 z-10 bg-white shadow-md rounded-full p-1.5 border border-stone-100">
-          <Loader2 className="w-4 h-4 text-pink-500 animate-spin" />
+        <div className="absolute -top-2 -right-2 z-10 bg-white shadow-md rounded-full p-1.5 border border-[#EFE4E6]">
+          <Loader2 className="w-4 h-4 text-pink-600 animate-spin" />
         </div>
       )}
 
       {/* Navigation Rapide des Mois */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-        <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide">
+        <div className="inline-flex items-center gap-1 bg-[#F5EEF0]/80 p-1 rounded-xl border border-[#EFE4E6]/60 self-start">
           <button
             onClick={() => updateFilters({ dateStart: null, dateEnd: null })}
-            className={`whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${!hasDateFilter ? "bg-pink-50 text-pink-700" : "text-gray-500 hover:bg-stone-50"}`}
+            className={`whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+              !hasDateFilter
+                ? "bg-white text-stone-900 shadow-xs"
+                : "text-stone-600 hover:text-stone-900"
+            }`}
           >
             Toutes
           </button>
           <button
             onClick={() => updateFilters({ dateStart: todayYMD, dateEnd: null, sort: "event_asc" })}
-            className={`whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${isUpcoming ? "bg-pink-50 text-pink-700" : "text-gray-500 hover:bg-stone-50"}`}
+            className={`whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+              isUpcoming
+                ? "bg-white text-stone-900 shadow-xs"
+                : "text-stone-600 hover:text-stone-900"
+            }`}
           >
             À venir
           </button>
         </div>
-        <div className="flex items-center gap-2 bg-stone-50 rounded-xl p-1 border border-stone-100 w-full sm:w-auto justify-between sm:justify-start">
-          <button onClick={() => handleShiftMonth(-1)} aria-label="Mois précédent" className="p-2 hover:bg-white rounded-lg transition-all text-gray-500 hover:text-gray-900 hover:shadow-sm">
+        <div className="flex items-center gap-1.5 bg-[#FAF7F6] rounded-xl p-1 border border-[#EFE4E6] w-full sm:w-auto justify-between sm:justify-start">
+          <button onClick={() => handleShiftMonth(-1)} aria-label="Mois précédent" className="p-1.5 hover:bg-white rounded-lg transition-all text-stone-500 hover:text-stone-900 hover:shadow-xs">
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="text-xs font-black text-gray-700 uppercase tracking-widest min-w-[130px] text-center">
+          <span className="text-xs font-semibold text-stone-700 capitalize min-w-[136px] text-center tabular-nums">
             {displayMonth}
           </span>
-          <button onClick={() => handleShiftMonth(1)} aria-label="Mois suivant" className="p-2 hover:bg-white rounded-lg transition-all text-gray-500 hover:text-gray-900 hover:shadow-sm">
+          <button onClick={() => handleShiftMonth(1)} aria-label="Mois suivant" className="p-1.5 hover:bg-white rounded-lg transition-all text-stone-500 hover:text-stone-900 hover:shadow-xs">
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
@@ -138,47 +146,47 @@ export default function OrderFilters({
       <div className="flex flex-col gap-3">
         {/* Recherche */}
         <div className="relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Rechercher (client, email, bouquet)..."
-            className="w-full bg-stone-50 border-none rounded-xl pl-11 pr-4 py-3.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pink-100 transition-shadow text-gray-900 placeholder:text-gray-400"
+            placeholder="Rechercher (client, email, création)..."
+            className="w-full bg-white border border-[#EAE0E2] rounded-xl pl-10 pr-4 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-pink-400 focus:ring-2 focus:ring-pink-100 transition-all"
           />
         </div>
         
         {/* Filtres (Dates + Tri) */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
            {/* Date Du */}
-           <div className="bg-stone-50 rounded-xl px-4 py-2.5 flex flex-col justify-center border border-transparent focus-within:border-pink-100 transition-colors">
-             <span className="text-[10px] uppercase font-bold text-gray-400 mb-1 tracking-wider">Date début</span>
+           <div className="bg-[#FAF7F6]/80 rounded-xl px-3.5 py-2 flex flex-col justify-center border border-[#EFE4E6] focus-within:bg-white focus-within:border-pink-400 focus-within:ring-2 focus-within:ring-pink-100 transition-all">
+             <span className="text-[10px] uppercase font-semibold text-stone-400 mb-0.5 tracking-[0.08em]">Date début</span>
              <input 
                type="date" 
                value={currentDateStart}
                onChange={(e) => updateFilters({ dateStart: e.target.value })}
-               className="bg-transparent border-none text-sm font-semibold text-gray-900 focus:outline-none cursor-pointer p-0 w-full" 
+               className="bg-transparent border-none text-xs font-medium text-stone-800 focus:outline-none cursor-pointer p-0 w-full tabular-nums" 
              />
            </div>
            
            {/* Date Au */}
-           <div className="bg-stone-50 rounded-xl px-4 py-2.5 flex flex-col justify-center border border-transparent focus-within:border-pink-100 transition-colors">
-             <span className="text-[10px] uppercase font-bold text-gray-400 mb-1 tracking-wider">Date fin</span>
+           <div className="bg-[#FAF7F6]/80 rounded-xl px-3.5 py-2 flex flex-col justify-center border border-[#EFE4E6] focus-within:bg-white focus-within:border-pink-400 focus-within:ring-2 focus-within:ring-pink-100 transition-all">
+             <span className="text-[10px] uppercase font-semibold text-stone-400 mb-0.5 tracking-[0.08em]">Date fin</span>
              <input 
                type="date" 
                value={currentDateEnd}
                onChange={(e) => updateFilters({ dateEnd: e.target.value })}
-               className="bg-transparent border-none text-sm font-semibold text-gray-900 focus:outline-none cursor-pointer p-0 w-full" 
+               className="bg-transparent border-none text-xs font-medium text-stone-800 focus:outline-none cursor-pointer p-0 w-full tabular-nums" 
              />
            </div>
            
            {/* Tri */}
-           <div className="col-span-2 md:col-span-2 bg-stone-50 rounded-xl px-4 py-2.5 flex flex-col justify-center border border-transparent focus-within:border-pink-100 transition-colors">
-             <span className="text-[10px] uppercase font-bold text-gray-400 mb-1 tracking-wider">Trier par</span>
+           <div className="col-span-2 md:col-span-2 bg-[#FAF7F6]/80 rounded-xl px-3.5 py-2 flex flex-col justify-center border border-[#EFE4E6] focus-within:bg-white focus-within:border-pink-400 focus-within:ring-2 focus-within:ring-pink-100 transition-all">
+             <span className="text-[10px] uppercase font-semibold text-stone-400 mb-0.5 tracking-[0.08em]">Trier par</span>
              <select 
                value={currentSort}
                onChange={(e) => updateFilters({ sort: e.target.value })}
-               className="bg-transparent border-none text-sm font-semibold text-gray-900 focus:outline-none cursor-pointer p-0 w-full appearance-none"
+               className="bg-transparent border-none text-xs font-medium text-stone-800 focus:outline-none cursor-pointer p-0 w-full"
              >
                <option value="created_desc">Plus récentes (Création)</option>
                <option value="event_asc">Date événement (Proche)</option>

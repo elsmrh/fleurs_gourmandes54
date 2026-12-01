@@ -1,6 +1,6 @@
 "use client"
 
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
 
 interface RevenueChartProps {
   data: {
@@ -11,37 +11,53 @@ interface RevenueChartProps {
 
 export default function RevenueChart({ data }: RevenueChartProps) {
   return (
-    <div className="w-full h-[300px]">
+    <div className="w-full h-[290px]">
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f5f5f4" />
-          <XAxis 
-            dataKey="month" 
+        <AreaChart data={data} margin={{ top: 10, right: 12, left: -16, bottom: 0 }}>
+          <defs>
+            <linearGradient id="revenueAreaGradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#db2777" stopOpacity={0.16} />
+              <stop offset="100%" stopColor="#db2777" stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid strokeDasharray="3 4" vertical={false} stroke="#EFE4E6" />
+          <XAxis
+            dataKey="month"
             axisLine={false}
             tickLine={false}
-            tick={{ fill: '#78716c', fontSize: 12 }}
+            tick={{ fill: "#78716c", fontSize: 12 }}
             dy={10}
           />
-          <YAxis 
+          <YAxis
             axisLine={false}
             tickLine={false}
-            tick={{ fill: '#78716c', fontSize: 12 }}
-            tickFormatter={(value) => `${value}€`}
+            tick={{ fill: "#a8a29e", fontSize: 12 }}
+            tickFormatter={(value) => `${value} €`}
           />
-          <Tooltip 
-            contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)' }}
-            formatter={(value) => [`${value ?? 0} €`, "Chiffre d'affaires"]}
-            labelStyle={{ color: '#57534e', fontWeight: 600, marginBottom: '4px' }}
+          <Tooltip
+            cursor={{ stroke: "#E8CBD3", strokeWidth: 1, strokeDasharray: "3 3" }}
+            contentStyle={{
+              backgroundColor: "#ffffff",
+              borderRadius: "14px",
+              border: "1px solid #EFE4E6",
+              boxShadow: "0 10px 28px -8px rgba(24, 16, 20, 0.10)",
+              padding: "10px 14px",
+              fontSize: "13px",
+            }}
+            formatter={(value) => [`${Number(value ?? 0).toLocaleString("fr-FR")} €`, "Chiffre d'affaires"]}
+            labelStyle={{ color: "#44403c", fontWeight: 600, marginBottom: "4px" }}
+            itemStyle={{ color: "#be185d", fontWeight: 600 }}
           />
-          <Line 
-            type="monotone" 
-            dataKey="ca" 
-            stroke="#db2777" 
-            strokeWidth={3}
-            dot={{ fill: '#db2777', strokeWidth: 2, r: 4, stroke: '#fff' }}
-            activeDot={{ r: 6, stroke: '#fbcfe8', strokeWidth: 4 }}
+          <Area
+            type="monotone"
+            dataKey="ca"
+            stroke="#db2777"
+            strokeWidth={2.5}
+            fill="url(#revenueAreaGradient)"
+            dot={{ fill: "#ffffff", strokeWidth: 2, r: 3.5, stroke: "#db2777" }}
+            activeDot={{ r: 5.5, fill: "#db2777", stroke: "#fce7f3", strokeWidth: 4 }}
           />
-        </LineChart>
+        </AreaChart>
       </ResponsiveContainer>
     </div>
   )

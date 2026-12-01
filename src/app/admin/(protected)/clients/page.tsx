@@ -40,11 +40,15 @@ export default async function CRMPage() {
     .sort((a, b) => b.totalSpent - a.totalSpent)
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <div className="space-y-6 pb-8">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Base Clients (CRM)</h1>
-          <p className="text-gray-500 text-sm mt-1">Gérez vos clients, identifiez vos meilleurs acheteurs et exportez vos contacts.</p>
+          <h1 className="font-serif text-2xl sm:text-[1.75rem] font-semibold text-stone-900 tracking-tight">
+            Base clients
+          </h1>
+          <p className="text-stone-500 text-sm mt-1">
+            Gérez vos clients, identifiez vos meilleurs acheteurs et exportez vos contacts.
+          </p>
         </div>
       </div>
 

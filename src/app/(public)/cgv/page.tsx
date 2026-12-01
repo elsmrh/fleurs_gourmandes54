@@ -5,10 +5,10 @@ export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
   title: "Conditions Générales de Vente | Fleurs Gourmandes 54",
-  description: "Conditions générales de vente de Fleurs Gourmandes 54 — Bouquets de cupcakes floraux sur mesure à Heillecourt et Nancy (54).",
+  description: "Conditions générales de vente de Fleurs Gourmandes 54 — Bouquets de cupcakes floraux sur mesure à Nancy (54).",
 }
 
-const DEFAULT_ADDRESS = "notre atelier à Heillecourt (54180 — Grand Nancy)"
+const DEFAULT_ADDRESS = "notre atelier à Nancy (54000)"
 const DEFAULT_SIRET = "communiqué sur le devis et la facture"
 const REVISION_DATE = "Novembre 2026"
 
